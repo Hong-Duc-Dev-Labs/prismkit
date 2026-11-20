@@ -10,6 +10,7 @@
     <string name="tools_group_modules">Modules</string>
     <string name="tools_integrity_title">Integrity Fix</string>
     <string name="tools_integrity_desc">TrickyStore, Keybox &amp; PlayIntegrityFix sync</string>
+    <string name="tools_integrity_update_badge">Update</string>
     <string name="tools_spoof_title">Features &amp; Spoofing</string>
     <string name="tools_spoof_desc">LSPosed hooks &amp; per-app device properties</string>
     <string name="tools_payload_title">OTA Payload Dumper</string>

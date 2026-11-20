@@ -41,7 +41,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.prismkit.toolbox.feature.home.HomeScreen
 import com.prismkit.toolbox.feature.home.HomeViewModel
 import com.prismkit.toolbox.feature.home.HomeViewModelFactory
-import com.prismkit.toolbox.feature.integrity.IntegrityPlaceholderScreen
+import com.prismkit.toolbox.feature.integrity.IntegrityFixScreen
+import com.prismkit.toolbox.feature.integrity.IntegrityFixViewModel
+import com.prismkit.toolbox.feature.integrity.IntegrityFixViewModelFactory
+import com.prismkit.toolbox.feature.integrity.R as IntegrityR
+import com.prismkit.toolbox.feature.integrity.TargetListScreen
 import com.prismkit.toolbox.feature.overlay.OverlayPlaceholderScreen
 import com.prismkit.toolbox.feature.payload.PayloadPlaceholderScreen
 import com.prismkit.toolbox.feature.settings.SettingsScreen
@@ -60,6 +64,7 @@ import kotlinx.coroutines.launch
 
 private enum class ToolDestination {
     INTEGRITY,
+    INTEGRITY_TARGETS,
     SPOOF,
     PAYLOAD,
     OVERLAY,
@@ -80,6 +85,17 @@ class MainActivity : AppCompatActivity() {
         HomeViewModelFactory(
             appContext = app,
             privilegeManager = app.privilegeManager,
+            integrityBackend = app.integrityBackend,
+            remoteSyncService = app.remoteDataSyncService,
+        )
+    }
+
+    private val integrityViewModel: IntegrityFixViewModel by viewModels {
+        val app = application as PrismKitApp
+        IntegrityFixViewModelFactory(
+            appContext = app,
+            backend = app.integrityBackend,
+            remoteSyncService = app.remoteDataSyncService,
         )
     }
 
@@ -117,6 +133,7 @@ class MainActivity : AppCompatActivity() {
             ) {
                 PrismKitRootShell(
                     homeViewModel = homeViewModel,
+                    integrityViewModel = integrityViewModel,
                     settingsViewModel = settingsViewModel,
                     onCopySpec = { label, value ->
                         copySpecToClipboard(this, label, value)
@@ -130,17 +147,24 @@ class MainActivity : AppCompatActivity() {
 @Composable
 private fun PrismKitRootShell(
     homeViewModel: HomeViewModel,
+    integrityViewModel: IntegrityFixViewModel,
     settingsViewModel: SettingsViewModel,
     onCopySpec: (label: String, value: String) -> Unit,
 ) {
     val scope = rememberCoroutineScope()
     var activeTool by rememberSaveable { mutableStateOf<ToolDestination?>(null) }
+    val integrityUiState by integrityViewModel.uiState.collectAsStateWithLifecycle()
 
     val homeTitle = stringResource(R.string.tab_home)
     val toolsTitle = stringResource(R.string.tab_tools)
     val settingsTitle = stringResource(R.string.tab_settings)
 
     val pagerState = rememberPagerState(initialPage = 0, pageCount = { 3 })
+
+    fun openIntegrity() {
+        integrityViewModel.refresh(showFeedback = false)
+        activeTool = ToolDestination.INTEGRITY
+    }
 
     val tabs =
         listOf(
@@ -155,6 +179,7 @@ private fun PrismKitRootShell(
                     onOpenTools = {
                         scope.launch { pagerState.animateScrollToPage(1) }
                     },
+                    onOpenIntegrity = { openIntegrity() },
                 )
             },
             ShellTab(
@@ -163,7 +188,14 @@ private fun PrismKitRootShell(
             ) { padding ->
                 ToolsTabScreen(
                     contentPadding = padding,
-                    onSelectTool = { activeTool = it },
+                    integrityUpdateAvailable = integrityUiState.remoteSyncStatus.updateAvailable,
+                    onSelectTool = { destination ->
+                        if (destination == ToolDestination.INTEGRITY) {
+                            openIntegrity()
+                        } else {
+                            activeTool = destination
+                        }
+                    },
                 )
             },
             ShellTab(
@@ -180,6 +212,7 @@ private fun PrismKitRootShell(
     val subScreenTitle =
         when (activeTool) {
             ToolDestination.INTEGRITY -> stringResource(R.string.tools_integrity_title)
+            ToolDestination.INTEGRITY_TARGETS -> stringResource(IntegrityR.string.targets_title)
             ToolDestination.SPOOF -> stringResource(R.string.tools_spoof_title)
             ToolDestination.PAYLOAD -> stringResource(R.string.tools_payload_title)
             ToolDestination.OVERLAY -> stringResource(R.string.tools_overlay_title)
@@ -188,7 +221,19 @@ private fun PrismKitRootShell(
 
     val subScreenContent: (@Composable (PaddingValues) -> Unit)? =
         when (activeTool) {
-            ToolDestination.INTEGRITY -> { padding -> IntegrityPlaceholderScreen(contentPadding = padding) }
+            ToolDestination.INTEGRITY -> { padding ->
+                IntegrityFixScreen(
+                    viewModel = integrityViewModel,
+                    onOpenTargetList = { activeTool = ToolDestination.INTEGRITY_TARGETS },
+                    contentPadding = padding,
+                )
+            }
+            ToolDestination.INTEGRITY_TARGETS -> { padding ->
+                TargetListScreen(
+                    viewModel = integrityViewModel,
+                    contentPadding = padding,
+                )
+            }
             ToolDestination.SPOOF -> { padding -> SpoofPlaceholderScreen(contentPadding = padding) }
             ToolDestination.PAYLOAD -> { padding -> PayloadPlaceholderScreen(contentPadding = padding) }
             ToolDestination.OVERLAY -> { padding -> OverlayPlaceholderScreen(contentPadding = padding) }
@@ -200,7 +245,16 @@ private fun PrismKitRootShell(
         pagerState = pagerState,
         subScreenTitle = subScreenTitle,
         subScreenIsBeta = activeTool == ToolDestination.SPOOF,
-        onSubScreenBack = activeTool?.let { { activeTool = null } },
+        onSubScreenBack =
+            activeTool?.let { currentTool ->
+                {
+                    activeTool =
+                        when (currentTool) {
+                            ToolDestination.INTEGRITY_TARGETS -> ToolDestination.INTEGRITY
+                            else -> null
+                        }
+                }
+            },
         subScreenContent = subScreenContent,
     )
 }
@@ -208,6 +262,7 @@ private fun PrismKitRootShell(
 @Composable
 private fun ToolsTabScreen(
     contentPadding: PaddingValues,
+    integrityUpdateAvailable: Boolean,
     onSelectTool: (ToolDestination) -> Unit,
 ) {
     val headerState = rememberPullTitleHeaderState()
@@ -238,6 +293,12 @@ private fun ToolsTabScreen(
                 SettingsItem(
                     title = stringResource(R.string.tools_integrity_title),
                     description = stringResource(R.string.tools_integrity_desc),
+                    valueText =
+                        if (integrityUpdateAvailable) {
+                            stringResource(R.string.tools_integrity_update_badge)
+                        } else {
+                            null
+                        },
                     icon = Icons.Rounded.Shield,
                     onClick = { onSelectTool(ToolDestination.INTEGRITY) },
                 )

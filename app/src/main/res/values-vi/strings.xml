@@ -10,6 +10,7 @@
     <string name="tools_group_modules">Các mô-đun</string>
     <string name="tools_integrity_title">Sửa Integrity</string>
     <string name="tools_integrity_desc">TrickyStore, Keybox &amp; đồng bộ PlayIntegrityFix</string>
+    <string name="tools_integrity_update_badge">Cập nhật</string>
     <string name="tools_spoof_title">Tính năng &amp; Giả lập</string>
     <string name="tools_spoof_desc">Hook LSPosed &amp; cấu hình thiết bị từng ứng dụng</string>
     <string name="tools_payload_title">Trích xuất OTA Payload</string>

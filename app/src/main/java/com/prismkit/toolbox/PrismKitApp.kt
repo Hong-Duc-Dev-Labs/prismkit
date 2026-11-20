@@ -1,6 +1,9 @@
 package com.prismkit.toolbox
 
 import android.app.Application
+import com.prismkit.toolbox.backend.IntegrityBackend
+import com.prismkit.toolbox.backend.RemoteDataSyncService
+import com.prismkit.toolbox.backend.TrickyStorePifBackend
 import com.prismkit.toolbox.feature.settings.AppPreferences
 import com.prismkit.toolbox.feature.settings.AppPreferencesRepository
 import com.prismkit.toolbox.model.PrivilegePreference
@@ -37,6 +40,12 @@ class PrismKitApp : Application() {
     lateinit var privilegeManager: PrivilegeManager
         private set
 
+    lateinit var integrityBackend: IntegrityBackend
+        private set
+
+    lateinit var remoteDataSyncService: RemoteDataSyncService
+        private set
+
     override fun onCreate() {
         RootShellProvider.configureDefaultShell()
         super.onCreate()
@@ -67,6 +76,8 @@ class PrismKitApp : Application() {
                 preferenceProvider = { preferencesRepository.latestPreferences.privilegePreference },
                 rootFallbackEnabledProvider = { preferencesRepository.latestPreferences.rootFallbackEnabled },
             )
+        integrityBackend = TrickyStorePifBackend(privilegeManager.asPrivilegeProvider())
+        remoteDataSyncService = RemoteDataSyncService.create(this)
 
         appScope.launch {
             preferencesRepository.preferencesFlow.collect { prefs ->

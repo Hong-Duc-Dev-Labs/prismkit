@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cd_help">Trợ giúp</string>
+    <string name="cd_back">Quay lại</string>
+    <string name="cd_selected">Đã chọn</string>
+    <string name="cd_decrease">Giảm</string>
+    <string name="cd_increase">Tăng</string>
+    <string name="cd_settings">Cài đặt</string>
+    <string name="tag_beta">Beta</string>
+    <string name="tag_unsupported">Không hỗ trợ</string>
+    <string name="tag_legacy">Cũ</string>
+    <string name="section_favorites">Yêu thích</string>
+    <string name="action_pin_top">Ghim lên đầu</string>
+    <string name="action_unpin">Bỏ ghim</string>
+    <string name="action_what_is_this">Tính năng này là gì?</string>
+    <string name="action_confirm">Xác nhận</string>
+    <string name="action_cancel">Hủy</string>
+    <string name="action_close">Đóng</string>
+    <string name="device_spec_model">Thiết bị</string>
+    <string name="device_spec_os">Hệ điều hành</string>
+    <string name="device_spec_storage">Bộ nhớ trong</string>
+    <string name="device_spec_security_patch">Bản vá bảo mật</string>
+    <string name="device_storage_unavailable">Không khả dụng</string>
+    <string name="device_privilege_standard">Thường</string>
+    <string name="permission_required_for">Cần thiết cho:</string>
+    <string name="permission_action_grant">Cấp quyền</string>
+</resources>

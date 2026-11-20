@@ -39,6 +39,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.prismkit.toolbox.feature.home.HomeScreen
+import com.prismkit.toolbox.feature.home.HomeViewModel
+import com.prismkit.toolbox.feature.home.HomeViewModelFactory
 import com.prismkit.toolbox.feature.integrity.IntegrityPlaceholderScreen
 import com.prismkit.toolbox.feature.overlay.OverlayPlaceholderScreen
 import com.prismkit.toolbox.feature.payload.PayloadPlaceholderScreen
@@ -66,7 +68,19 @@ private enum class ToolDestination {
 class MainActivity : AppCompatActivity() {
     private val settingsViewModel: SettingsViewModel by viewModels {
         val app = application as PrismKitApp
-        SettingsViewModelFactory(app.preferencesRepository, app.initialPreferences)
+        SettingsViewModelFactory(
+            repository = app.preferencesRepository,
+            privilegeManager = app.privilegeManager,
+            initialPreferences = app.initialPreferences,
+        )
+    }
+
+    private val homeViewModel: HomeViewModel by viewModels {
+        val app = application as PrismKitApp
+        HomeViewModelFactory(
+            appContext = app,
+            privilegeManager = app.privilegeManager,
+        )
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -102,6 +116,7 @@ class MainActivity : AppCompatActivity() {
                 accentSeed = prefs.accentSeed,
             ) {
                 PrismKitRootShell(
+                    homeViewModel = homeViewModel,
                     settingsViewModel = settingsViewModel,
                     onCopySpec = { label, value ->
                         copySpecToClipboard(this, label, value)
@@ -114,6 +129,7 @@ class MainActivity : AppCompatActivity() {
 
 @Composable
 private fun PrismKitRootShell(
+    homeViewModel: HomeViewModel,
     settingsViewModel: SettingsViewModel,
     onCopySpec: (label: String, value: String) -> Unit,
 ) {
@@ -133,6 +149,7 @@ private fun PrismKitRootShell(
                 icon = Icons.Rounded.Home,
             ) { padding ->
                 HomeScreen(
+                    viewModel = homeViewModel,
                     contentPadding = padding,
                     onCopySpec = onCopySpec,
                     onOpenTools = {

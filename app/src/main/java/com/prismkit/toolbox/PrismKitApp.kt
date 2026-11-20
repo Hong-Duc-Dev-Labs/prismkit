@@ -3,10 +3,16 @@ package com.prismkit.toolbox
 import android.app.Application
 import com.prismkit.toolbox.feature.settings.AppPreferences
 import com.prismkit.toolbox.feature.settings.AppPreferencesRepository
+import com.prismkit.toolbox.model.PrivilegePreference
+import com.prismkit.toolbox.privilege.PrivilegeManager
+import com.prismkit.toolbox.privilege.RootShellProvider
+import com.prismkit.toolbox.privilege.ShizukuProvider
+import com.prismkit.toolbox.privilege.StandardPrivilegeProvider
 import com.prismkit.toolbox.utils.HapticUtil
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -20,7 +26,19 @@ class PrismKitApp : Application() {
     lateinit var initialPreferences: AppPreferences
         private set
 
+    @Volatile
+    var currentPreferences: AppPreferences = AppPreferences()
+        private set
+
+    private lateinit var rootProvider: RootShellProvider
+    private lateinit var shizukuProvider: ShizukuProvider
+    private lateinit var standardProvider: StandardPrivilegeProvider
+
+    lateinit var privilegeManager: PrivilegeManager
+        private set
+
     override fun onCreate() {
+        RootShellProvider.configureDefaultShell()
         super.onCreate()
         preferencesRepository = AppPreferencesRepository.create(this)
 
@@ -28,14 +46,44 @@ class PrismKitApp : Application() {
             runBlocking(Dispatchers.IO) {
                 preferencesRepository.preferencesFlow.first()
             }
-        HapticUtil.isAppHapticsEnabled.value = initialPreferences.hapticsEnabled
-        HapticUtil.hapticMode.value = initialPreferences.hapticMode
+        currentPreferences = initialPreferences
+        applyHaptics(initialPreferences)
+
+        rootProvider =
+            RootShellProvider(
+                context = this,
+                allowAutoProbe = {
+                    val pref = preferencesRepository.latestPreferences.privilegePreference
+                    pref == PrivilegePreference.AUTO || pref == PrivilegePreference.ROOT
+                },
+            )
+        shizukuProvider = ShizukuProvider(this)
+        standardProvider = StandardPrivilegeProvider(this)
+        privilegeManager =
+            PrivilegeManager(
+                rootProvider = rootProvider,
+                shizukuProvider = shizukuProvider,
+                standardProvider = standardProvider,
+                preferenceProvider = { preferencesRepository.latestPreferences.privilegePreference },
+                rootFallbackEnabledProvider = { preferencesRepository.latestPreferences.rootFallbackEnabled },
+            )
 
         appScope.launch {
             preferencesRepository.preferencesFlow.collect { prefs ->
-                HapticUtil.isAppHapticsEnabled.value = prefs.hapticsEnabled
-                HapticUtil.hapticMode.value = prefs.hapticMode
+                currentPreferences = prefs
+                applyHaptics(prefs)
             }
         }
+
+        appScope.launch {
+            shizukuProvider.statusChangeTick.drop(1).collect {
+                privilegeManager.refreshStatus()
+            }
+        }
+    }
+
+    private fun applyHaptics(prefs: AppPreferences) {
+        HapticUtil.isAppHapticsEnabled.value = prefs.hapticsEnabled
+        HapticUtil.hapticMode.value = prefs.hapticMode
     }
 }

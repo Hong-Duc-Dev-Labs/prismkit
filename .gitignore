@@ -1,0 +1,31 @@
+# Gradle & Build outputs
+.gradle/
+build/
+**/build/
+.cxx/
+.kotlin/
+captures/
+
+# Local environment & IDE
+local.properties
+.idea/
+*.iml
+
+# Android binaries & signing
+*.apk
+*.aab
+*.ap_
+*.dex
+*.jks
+*.keystore
+
+# Sensitive / user device secrets
+**/keybox*.xml
+
+# Memory dumps & temp
+*.hprof
+.DS_Store
+Thumbs.db
+
+# Agent plans & journals
+plans/

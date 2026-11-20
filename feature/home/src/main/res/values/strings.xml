@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_title">PrismKit</string>
+    <string name="home_caption">System diagnostics &amp; modular toolbox</string>
+    <string name="home_group_diagnostics">Diagnostics</string>
+    <string name="home_attestation_title">Attestation &amp; Privilege</string>
+    <string name="home_attestation_desc">Root/Shizuku status, SELinux, Keystore &amp; Play Integrity verdicts arrive in Phase 2.</string>
+    <string name="home_attestation_badge">Phase 2</string>
+    <string name="home_modules_title">Toolbox Shortcuts</string>
+    <string name="home_modules_desc">Swipe to the Tools tab or tap below to inspect upcoming modules.</string>
+    <string name="home_open_tools_action">Open Tools tab</string>
+</resources>

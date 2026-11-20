@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="payload_title">Trích xuất OTA Payload</string>
+    <string name="payload_caption">Giải nén ZIP nội bộ &amp; HTTP Range từ xa</string>
+    <string name="payload_group_status">Trạng thái mô-đun</string>
+    <string name="payload_placeholder_title">Bộ trích xuất phân vùng Payload</string>
+    <string name="payload_placeholder_desc">Hỗ trợ giải nén OTA ZIP nội bộ và URL HTTP Range với ZSTD/XZ/BZ2 sẽ có ở Giai đoạn 5.</string>
+    <string name="payload_placeholder_badge">GĐ 5</string>
+</resources>

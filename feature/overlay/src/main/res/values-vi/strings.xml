@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="overlay_title">Lớp phủ FPS &amp; CPU</string>
+    <string name="overlay_caption">Hiển thị nổi thời gian thực qua Root / Shizuku</string>
+    <string name="overlay_group_status">Trạng thái mô-đun</string>
+    <string name="overlay_placeholder_title">Viên thuốc đo hiệu năng trực tiếp</string>
+    <string name="overlay_placeholder_desc">Theo dõi FPS SurfaceFlinger, % và xung nhịp CPU &amp; nhiệt độ cảm biến sẽ có ở Giai đoạn 6.</string>
+    <string name="overlay_placeholder_badge">GĐ 6</string>
+</resources>

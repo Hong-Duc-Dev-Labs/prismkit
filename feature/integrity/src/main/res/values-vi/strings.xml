@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="integrity_title">Sửa Integrity</string>
+    <string name="integrity_caption">TrickyStore, Keybox &amp; Play Integrity</string>
+    <string name="integrity_group_status">Trạng thái mô-đun</string>
+    <string name="integrity_placeholder_title">Bộ xử lý TrickyStore &amp; PIF</string>
+    <string name="integrity_placeholder_desc">Nhập Keybox, target.txt, security_patch.txt và đồng bộ hồ sơ PlayIntegrityFix sẽ có ở Giai đoạn 3.</string>
+    <string name="integrity_placeholder_badge">GĐ 3</string>
+</resources>

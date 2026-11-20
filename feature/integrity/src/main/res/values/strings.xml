@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="integrity_title">Integrity Fix</string>
+    <string name="integrity_caption">TrickyStore, Keybox &amp; Play Integrity</string>
+    <string name="integrity_group_status">Module Status</string>
+    <string name="integrity_placeholder_title">TrickyStore &amp; PIF Engine</string>
+    <string name="integrity_placeholder_desc">Keybox import, target.txt, security_patch.txt and PlayIntegrityFix profile sync arrive in Phase 3.</string>
+    <string name="integrity_placeholder_badge">Phase 3</string>
+</resources>

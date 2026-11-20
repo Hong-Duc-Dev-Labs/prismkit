@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="spoof_title">Tính năng &amp; Giả lập</string>
+    <string name="spoof_caption">Hook LSPosed &amp; hồ sơ thiết bị từng ứng dụng</string>
+    <string name="spoof_group_status">Trạng thái mô-đun</string>
+    <string name="spoof_placeholder_title">Giả lập từng ứng dụng &amp; Cờ tính năng</string>
+    <string name="spoof_placeholder_desc">Hook Xposed YukiHook 1.5.1 (Google Photos, mở khóa FPS game, props từng app) sẽ có ở Giai đoạn 4.</string>
+    <string name="spoof_placeholder_badge">GĐ 4</string>
+</resources>

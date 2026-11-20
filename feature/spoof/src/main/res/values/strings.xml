@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="spoof_title">Features &amp; Spoofing</string>
+    <string name="spoof_caption">LSPosed hooks &amp; per-app device profiles</string>
+    <string name="spoof_group_status">Module Status</string>
+    <string name="spoof_placeholder_title">Per-App Spoof &amp; Feature Flags</string>
+    <string name="spoof_placeholder_desc">YukiHook 1.5.1 Xposed hooks (Photos unlimited, Game FPS unlock, per-app props) arrive in Phase 4.</string>
+    <string name="spoof_placeholder_badge">Phase 4</string>
+</resources>

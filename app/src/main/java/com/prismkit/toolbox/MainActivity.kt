@@ -1,0 +1,262 @@
+package com.prismkit.toolbox
+
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.graphics.Color as AndroidColor
+import android.os.Bundle
+import android.widget.Toast
+import androidx.activity.SystemBarStyle
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
+import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Archive
+import androidx.compose.material.icons.rounded.Build
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.prismkit.toolbox.feature.home.HomeScreen
+import com.prismkit.toolbox.feature.integrity.IntegrityPlaceholderScreen
+import com.prismkit.toolbox.feature.overlay.OverlayPlaceholderScreen
+import com.prismkit.toolbox.feature.payload.PayloadPlaceholderScreen
+import com.prismkit.toolbox.feature.settings.SettingsScreen
+import com.prismkit.toolbox.feature.settings.SettingsViewModel
+import com.prismkit.toolbox.feature.settings.SettingsViewModelFactory
+import com.prismkit.toolbox.feature.settings.ThemeMode
+import com.prismkit.toolbox.feature.spoof.SpoofPlaceholderScreen
+import com.prismkit.toolbox.ui.app.EssentialsAppShell
+import com.prismkit.toolbox.ui.app.ShellTab
+import com.prismkit.toolbox.ui.components.PullTitleHeader
+import com.prismkit.toolbox.ui.components.rememberPullTitleHeaderState
+import com.prismkit.toolbox.ui.core.cards.SettingsItem
+import com.prismkit.toolbox.ui.core.containers.RoundedCardContainer
+import com.prismkit.toolbox.ui.theme.PrismKitTheme
+import kotlinx.coroutines.launch
+
+private enum class ToolDestination {
+    INTEGRITY,
+    SPOOF,
+    PAYLOAD,
+    OVERLAY,
+}
+
+class MainActivity : AppCompatActivity() {
+    private val settingsViewModel: SettingsViewModel by viewModels {
+        val app = application as PrismKitApp
+        SettingsViewModelFactory(app.preferencesRepository, app.initialPreferences)
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
+        super.onCreate(savedInstanceState)
+
+        setContent {
+            val prefs by settingsViewModel.preferences.collectAsStateWithLifecycle()
+            val darkTheme =
+                when (prefs.themeMode) {
+                    ThemeMode.SYSTEM -> isSystemInDarkTheme()
+                    ThemeMode.LIGHT -> false
+                    ThemeMode.DARK -> true
+                }
+
+            LaunchedEffect(darkTheme) {
+                val barStyle =
+                    if (darkTheme) {
+                        SystemBarStyle.dark(AndroidColor.TRANSPARENT)
+                    } else {
+                        SystemBarStyle.light(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT)
+                    }
+                enableEdgeToEdge(
+                    statusBarStyle = barStyle,
+                    navigationBarStyle = barStyle,
+                )
+            }
+
+            PrismKitTheme(
+                darkTheme = darkTheme,
+                pitchBlackTheme = prefs.pitchBlackTheme,
+                dynamicColor = prefs.dynamicColor,
+                accentSeed = prefs.accentSeed,
+            ) {
+                PrismKitRootShell(
+                    settingsViewModel = settingsViewModel,
+                    onCopySpec = { label, value ->
+                        copySpecToClipboard(this, label, value)
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PrismKitRootShell(
+    settingsViewModel: SettingsViewModel,
+    onCopySpec: (label: String, value: String) -> Unit,
+) {
+    val scope = rememberCoroutineScope()
+    var activeTool by rememberSaveable { mutableStateOf<ToolDestination?>(null) }
+
+    val homeTitle = stringResource(R.string.tab_home)
+    val toolsTitle = stringResource(R.string.tab_tools)
+    val settingsTitle = stringResource(R.string.tab_settings)
+
+    val pagerState = rememberPagerState(initialPage = 0, pageCount = { 3 })
+
+    val tabs =
+        listOf(
+            ShellTab(
+                title = homeTitle,
+                icon = Icons.Rounded.Home,
+            ) { padding ->
+                HomeScreen(
+                    contentPadding = padding,
+                    onCopySpec = onCopySpec,
+                    onOpenTools = {
+                        scope.launch { pagerState.animateScrollToPage(1) }
+                    },
+                )
+            },
+            ShellTab(
+                title = toolsTitle,
+                icon = Icons.Rounded.Build,
+            ) { padding ->
+                ToolsTabScreen(
+                    contentPadding = padding,
+                    onSelectTool = { activeTool = it },
+                )
+            },
+            ShellTab(
+                title = settingsTitle,
+                icon = Icons.Rounded.Settings,
+            ) { padding ->
+                SettingsScreen(
+                    viewModel = settingsViewModel,
+                    contentPadding = padding,
+                )
+            },
+        )
+
+    val subScreenTitle =
+        when (activeTool) {
+            ToolDestination.INTEGRITY -> stringResource(R.string.tools_integrity_title)
+            ToolDestination.SPOOF -> stringResource(R.string.tools_spoof_title)
+            ToolDestination.PAYLOAD -> stringResource(R.string.tools_payload_title)
+            ToolDestination.OVERLAY -> stringResource(R.string.tools_overlay_title)
+            null -> null
+        }
+
+    val subScreenContent: (@Composable (PaddingValues) -> Unit)? =
+        when (activeTool) {
+            ToolDestination.INTEGRITY -> { padding -> IntegrityPlaceholderScreen(contentPadding = padding) }
+            ToolDestination.SPOOF -> { padding -> SpoofPlaceholderScreen(contentPadding = padding) }
+            ToolDestination.PAYLOAD -> { padding -> PayloadPlaceholderScreen(contentPadding = padding) }
+            ToolDestination.OVERLAY -> { padding -> OverlayPlaceholderScreen(contentPadding = padding) }
+            null -> null
+        }
+
+    EssentialsAppShell(
+        tabs = tabs,
+        pagerState = pagerState,
+        subScreenTitle = subScreenTitle,
+        subScreenIsBeta = activeTool == ToolDestination.SPOOF,
+        onSubScreenBack = activeTool?.let { { activeTool = null } },
+        subScreenContent = subScreenContent,
+    )
+}
+
+@Composable
+private fun ToolsTabScreen(
+    contentPadding: PaddingValues,
+    onSelectTool: (ToolDestination) -> Unit,
+) {
+    val headerState = rememberPullTitleHeaderState()
+    val listState = rememberLazyListState()
+
+    LazyColumn(
+        state = listState,
+        modifier = Modifier.fillMaxSize().nestedScroll(headerState.nestedScrollConnection),
+        contentPadding =
+            PaddingValues(
+                top = contentPadding.calculateTopPadding(),
+                bottom = 150.dp,
+                start = 16.dp,
+                end = 16.dp,
+            ),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        item {
+            PullTitleHeader(
+                title = stringResource(R.string.tools_title),
+                caption = stringResource(R.string.tools_caption),
+                state = headerState,
+            )
+        }
+
+        item {
+            RoundedCardContainer(title = stringResource(R.string.tools_group_modules)) {
+                SettingsItem(
+                    title = stringResource(R.string.tools_integrity_title),
+                    description = stringResource(R.string.tools_integrity_desc),
+                    icon = Icons.Rounded.Shield,
+                    onClick = { onSelectTool(ToolDestination.INTEGRITY) },
+                )
+                SettingsItem(
+                    title = stringResource(R.string.tools_spoof_title),
+                    description = stringResource(R.string.tools_spoof_desc),
+                    icon = Icons.Rounded.Tune,
+                    onClick = { onSelectTool(ToolDestination.SPOOF) },
+                )
+                SettingsItem(
+                    title = stringResource(R.string.tools_payload_title),
+                    description = stringResource(R.string.tools_payload_desc),
+                    icon = Icons.Rounded.Archive,
+                    onClick = { onSelectTool(ToolDestination.PAYLOAD) },
+                )
+                SettingsItem(
+                    title = stringResource(R.string.tools_overlay_title),
+                    description = stringResource(R.string.tools_overlay_desc),
+                    icon = Icons.Rounded.Speed,
+                    onClick = { onSelectTool(ToolDestination.OVERLAY) },
+                )
+            }
+        }
+    }
+}
+
+private fun copySpecToClipboard(
+    context: Context,
+    label: String,
+    value: String,
+) {
+    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+    clipboard.setPrimaryClip(ClipData.newPlainText(label, value))
+    Toast.makeText(
+        context,
+        context.getString(R.string.copied_to_clipboard, label),
+        Toast.LENGTH_SHORT,
+    ).show()
+}

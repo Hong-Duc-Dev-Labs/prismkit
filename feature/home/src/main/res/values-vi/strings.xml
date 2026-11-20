@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_title">PrismKit</string>
+    <string name="home_caption">Chẩn đoán hệ thống &amp; bộ công cụ mô-đun</string>
+    <string name="home_group_diagnostics">Chẩn đoán</string>
+    <string name="home_attestation_title">Chứng thực &amp; Đặc quyền</string>
+    <string name="home_attestation_desc">Trạng thái Root/Shizuku, SELinux, Keystore &amp; Play Integrity sẽ có ở Giai đoạn 2.</string>
+    <string name="home_attestation_badge">GĐ 2</string>
+    <string name="home_modules_title">Lối tắt công cụ</string>
+    <string name="home_modules_desc">Vuốt sang tab Công cụ hoặc chạm để xem trước các mô-đun sắp tới.</string>
+    <string name="home_open_tools_action">Mở tab Công cụ</string>
+</resources>

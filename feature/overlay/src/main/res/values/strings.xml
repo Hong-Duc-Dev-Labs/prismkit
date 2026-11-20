@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="overlay_title">FPS &amp; CPU Overlay</string>
+    <string name="overlay_caption">Floating Root / Shizuku telemetry</string>
+    <string name="overlay_group_status">Module Status</string>
+    <string name="overlay_placeholder_title">Live Telemetry Pill</string>
+    <string name="overlay_placeholder_desc">SurfaceFlinger frame latency FPS, CPU usage/frequency &amp; thermal sensors arrive in Phase 6.</string>
+    <string name="overlay_placeholder_badge">Phase 6</string>
+</resources>

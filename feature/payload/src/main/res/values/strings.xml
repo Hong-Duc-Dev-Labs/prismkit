@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="payload_title">OTA Payload Dumper</string>
+    <string name="payload_caption">Local ZIP &amp; HTTP Range extraction</string>
+    <string name="payload_group_status">Module Status</string>
+    <string name="payload_placeholder_title">Payload Partition Extractor</string>
+    <string name="payload_placeholder_desc">Streaming local OTA ZIP and remote HTTP Range dumps with ZSTD/XZ/BZ2 arrive in Phase 5.</string>
+    <string name="payload_placeholder_badge">Phase 5</string>
+</resources>

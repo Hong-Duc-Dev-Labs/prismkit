@@ -24,6 +24,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.coroutines.resume
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -252,7 +253,7 @@ class RootShellProvider(
                     finalizeTmpFile(tmpPath, validPath, validMode)
                     return@withContext Result.success(Unit)
                 } catch (e: CancellationException) {
-                    cleanupRemoteTmp(tmpPath)
+                    withContext(NonCancellable) { cleanupRemoteTmp(tmpPath) }
                     throw e
                 } catch (_: RemoteException) {
                     clearCachedFs(expectedFs = fs)
@@ -297,7 +298,7 @@ class RootShellProvider(
             finalizeTmpFile(tmpPath, targetPath, modeOctal)
             Result.success(Unit)
         } catch (e: CancellationException) {
-            cleanupRemoteTmp(tmpPath)
+            withContext(NonCancellable) { cleanupRemoteTmp(tmpPath) }
             throw e
         } catch (t: Throwable) {
             cleanupRemoteTmp(tmpPath)

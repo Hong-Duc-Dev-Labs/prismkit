@@ -124,6 +124,27 @@ class PrivilegeManager(
     fun requestShizukuPermission(): Boolean =
         (shizukuProvider as? ShizukuProvider)?.requestPermission() ?: false
 
+    fun asPrivilegeProvider(): PrivilegeProvider =
+        object : PrivilegeProvider {
+            override val mode: PrivilegeMode
+                get() = status.value.activeMode
+
+            override suspend fun detectStatus(): PrivilegeStatus = refreshStatus()
+
+            override suspend fun exec(vararg argv: String): ShellResult = this@PrivilegeManager.exec(*argv)
+
+            override suspend fun readFile(path: String): Result<ByteArray> = this@PrivilegeManager.readFile(path)
+
+            override suspend fun writeFileAtomic(
+                path: String,
+                bytes: ByteArray,
+                modeOctal: String,
+            ): Result<Unit> = this@PrivilegeManager.writeFileAtomic(path, bytes, modeOctal)
+
+            override suspend fun grantAppPermission(permission: String): Result<Unit> =
+                this@PrivilegeManager.grantAppPermission(permission)
+        }
+
     private suspend fun ensureStatus(): PrivilegeStatus =
         if (hasRefreshed) _status.value else refreshStatus()
 

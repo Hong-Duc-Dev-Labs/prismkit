@@ -2,8 +2,155 @@
 <resources>
     <string name="integrity_title">Integrity Fix</string>
     <string name="integrity_caption">TrickyStore, Keybox &amp; Play Integrity</string>
+
     <string name="integrity_group_status">Module Status</string>
-    <string name="integrity_placeholder_title">TrickyStore &amp; PIF Engine</string>
-    <string name="integrity_placeholder_desc">Keybox import, target.txt, security_patch.txt and PlayIntegrityFix profile sync arrive in Phase 3.</string>
-    <string name="integrity_placeholder_badge">Phase 3</string>
+    <string name="integrity_group_flags">Spoofing Flags</string>
+    <string name="integrity_group_config">TrickyStore &amp; PIF Config</string>
+    <string name="integrity_group_bundle">Backup &amp; Portability</string>
+    <string name="integrity_group_sync">Remote Data Auto-Sync</string>
+
+    <string name="integrity_tricky_title">TrickyStore Bridge</string>
+    <string name="integrity_tricky_ready">Module &amp; /data/adb/tricky_store detected</string>
+    <string name="integrity_tricky_missing">No active TrickyStore module detected</string>
+    <string name="integrity_pif_title">PlayIntegrityFix / Fork</string>
+    <string name="integrity_pif_detected">Active file: %1$s</string>
+    <string name="integrity_pif_missing">No PIF module or pif.json detected</string>
+    <string name="integrity_root_required_desc">Grant Root access in Settings to read or write /data/adb configuration files</string>
+    <string name="integrity_status_active">Active</string>
+    <string name="integrity_status_missing">Not found</string>
+    <string name="integrity_status_root_needed">Root needed</string>
+
+    <string name="integrity_refresh_title">Refresh Backend</string>
+    <string name="integrity_refresh_desc">Re-probe TrickyStore, PIF files and cached backups</string>
+    <string name="integrity_status_scanning">Scanning…</string>
+
+    <string name="integrity_restore_title">Restore .bak Backups</string>
+    <string name="integrity_restore_desc_available">Restore previous TrickyStore &amp; PIF configuration snapshots</string>
+    <string name="integrity_restore_desc_none">Backups are created automatically before each write</string>
+    <string name="integrity_restore_ready">Backup ready</string>
+    <string name="integrity_restore_none">No backup</string>
+    <string name="integrity_restore_dialog_title">Restore Backups</string>
+    <string name="integrity_restore_dialog_desc">Overwrite active TrickyStore and PIF files with their latest .bak backups?</string>
+    <string name="integrity_restore_confirm">Restore now</string>
+
+    <string name="integrity_flag_spoof_gms_title">Spoof Google Play Services</string>
+    <string name="integrity_flag_spoof_gms_desc">Apply PIF device props to com.google.android.gms</string>
+    <string name="integrity_flag_spoof_vending_title">Spoof Play Store</string>
+    <string name="integrity_flag_spoof_vending_desc">Enable Vending device/SDK spoofing for Play Integrity checks</string>
+    <string name="integrity_flag_spoof_keybox_title">Keybox Attestation Bridge</string>
+    <string name="integrity_flag_spoof_keybox_desc">Enable hardware keybox certificate chain replacement</string>
+    <string name="integrity_flag_keybox_all_title">Keybox for All Apps</string>
+    <string name="integrity_flag_keybox_all_desc">Allow attestation interception beyond Google Play Services</string>
+    <string name="integrity_flag_force_broken_tee_title">Force Broken TEE Fallback</string>
+    <string name="integrity_flag_force_broken_tee_desc">Use leaf-certificate generation when hardware TEE is broken</string>
+
+    <string name="integrity_pif_editor_title">PIF Profile (pif.json)</string>
+    <string name="integrity_pif_editor_empty">No profile loaded — tap to configure or import</string>
+    <string name="integrity_pif_editor_summary">%1$s • %2$s</string>
+    <string name="integrity_pif_mode_fields">Fields</string>
+    <string name="integrity_pif_mode_json">Raw JSON</string>
+    <string name="integrity_pif_field_manufacturer">MANUFACTURER</string>
+    <string name="integrity_pif_field_model">MODEL</string>
+    <string name="integrity_pif_field_product">PRODUCT</string>
+    <string name="integrity_pif_field_device">DEVICE</string>
+    <string name="integrity_pif_field_fingerprint">FINGERPRINT</string>
+    <string name="integrity_pif_field_security_patch">SECURITY_PATCH (yyyy-MM-dd)</string>
+    <string name="integrity_pif_field_sdk_int">DEVICE_INITIAL_SDK_INT</string>
+    <string name="integrity_pif_json_label">pif.json payload</string>
+
+    <string name="integrity_keybox_title">Keybox XML (keybox.xml)</string>
+    <string name="integrity_keybox_empty">No keybox configured (bring your own XML)</string>
+    <string name="integrity_keybox_valid_summary">DeviceID: %1$s • %2$d keys (%3$s) • %4$d certs</string>
+    <string name="integrity_keybox_invalid_summary">Invalid Keybox XML: %1$s</string>
+    <string name="integrity_keybox_badge_valid">Valid</string>
+    <string name="integrity_keybox_badge_invalid">Invalid</string>
+    <string name="integrity_keybox_badge_empty">Not set</string>
+    <string name="integrity_keybox_reveal_label">Reveal private keys for editing</string>
+    <string name="integrity_keybox_masked_hint">Private keys are masked by default. Enable Reveal to edit XML or import an .xml file.</string>
+    <string name="integrity_keybox_reveal_required_error">Enable reveal to edit raw XML, or use Import .xml</string>
+    <string name="integrity_keybox_import_file">Import .xml</string>
+    <string name="integrity_keybox_xml_label">Keybox XML</string>
+
+    <string name="integrity_patch_title">Security Patch (security_patch.txt)</string>
+    <string name="integrity_patch_unset">Not configured (default device prop)</string>
+    <string name="integrity_patch_summary">All: %1$s • Sys: %2$s • Boot: %3$s • Vendor: %4$s</string>
+    <string name="integrity_patch_unset_short">—</string>
+    <string name="integrity_patch_dialog_title">Security Patch Date</string>
+    <string name="integrity_patch_field_all">All (yyyyMMdd / prop / no)</string>
+    <string name="integrity_patch_field_system">System override</string>
+    <string name="integrity_patch_field_boot">Boot override</string>
+    <string name="integrity_patch_field_vendor">Vendor override</string>
+    <string name="integrity_patch_action_today">Today</string>
+    <string name="integrity_patch_action_from_pif">From PIF</string>
+    <string name="integrity_patch_action_clear">Clear</string>
+
+    <string name="integrity_targets_title">Target App List (target.txt)</string>
+    <string name="integrity_targets_desc">Configure Auto, Leaf (?) and Generate (!) attestation modes per app</string>
+    <string name="integrity_targets_count">%1$d targeted</string>
+
+    <string name="integrity_export_title">Export Integrity Bundle</string>
+    <string name="integrity_export_desc">Save PIF, targets, security patch and flags as portable JSON</string>
+    <string name="integrity_export_dialog_title">Export Integrity Bundle</string>
+    <string name="integrity_export_dialog_desc">Choose whether sensitive Keybox XML private keys should be included in the exported JSON file.</string>
+    <string name="integrity_export_include_keybox">Include Keybox XML (private keys)</string>
+    <string name="integrity_export_confirm">Choose destination</string>
+
+    <string name="integrity_import_title">Import Integrity Bundle</string>
+    <string name="integrity_import_desc">Validate and restore a previously exported PrismKit JSON bundle</string>
+
+    <string name="integrity_sync_url_title">Remote Sync Endpoint</string>
+    <string name="integrity_sync_url_unset">Not configured — set an HTTPS Toolbox-data raw base URL</string>
+    <string name="integrity_sync_url_dialog_title">Remote Sync Base URL</string>
+    <string name="integrity_sync_url_hint">HTTPS base URL (e.g. https://host/repo/branch/)</string>
+    <string name="integrity_sync_clear">Clear</string>
+    <string name="integrity_sync_auto_pif_title">Auto-Apply Remote PIF</string>
+    <string name="integrity_sync_auto_pif_desc">Write validated Pif-props.json to active PIF config during sync</string>
+    <string name="integrity_sync_auto_patch_title">Auto-Apply Patch From PIF</string>
+    <string name="integrity_sync_auto_patch_desc">Sync security_patch.txt from fetched PIF security patch</string>
+    <string name="integrity_sync_auto_keybox_title">Fetch Optional Remote Keybox</string>
+    <string name="integrity_sync_auto_keybox_desc">Only download and validate Keybox.xml if explicitly enabled</string>
+    <string name="integrity_sync_check_title">Check for Updates</string>
+    <string name="integrity_sync_check_desc_version">Local version: %1$s • Remote: %2$s</string>
+    <string name="integrity_sync_check_desc_never">Compare remote date-update.txt with cached version</string>
+    <string name="integrity_sync_badge_update">Update available</string>
+    <string name="integrity_sync_badge_current">Up to date</string>
+    <string name="integrity_sync_now_title">Sync Remote Data Now</string>
+    <string name="integrity_sync_now_desc_cached">Cached: PIF %1$s • Devices %2$d • App props %3$d</string>
+
+    <string name="targets_title">Target List</string>
+    <string name="targets_caption">TrickyStore target.txt per-app modes</string>
+    <string name="targets_search_hint">Search app name or package…</string>
+    <string name="targets_add_package_cd">Add package manually</string>
+    <string name="targets_add_dialog_title">Add Target Package</string>
+    <string name="targets_add_package_hint">com.example.app</string>
+    <string name="targets_add_invalid_package">Invalid Android package name</string>
+    <string name="targets_filter_all">All</string>
+    <string name="targets_filter_user">User</string>
+    <string name="targets_filter_system">System</string>
+    <string name="targets_filter_selected">Targeted</string>
+    <string name="targets_mode_auto">Auto</string>
+    <string name="targets_mode_leaf">Leaf (?)</string>
+    <string name="targets_mode_gen">Gen (!)</string>
+    <string name="targets_group_packages">Applications (%1$d)</string>
+    <string name="targets_empty_title">No matching packages</string>
+    <string name="targets_empty_desc">Adjust your search filter or add a package name manually.</string>
+    <string name="targets_manual_badge">Manual entry</string>
+
+    <string name="action_save">Save</string>
+    <string name="integrity_feedback_refreshed">Backend status refreshed</string>
+    <string name="integrity_feedback_pif_saved">PIF profile saved</string>
+    <string name="integrity_feedback_keybox_saved">Keybox XML validated and saved</string>
+    <string name="integrity_feedback_keybox_imported">Keybox XML imported and saved</string>
+    <string name="integrity_feedback_patch_saved">Security patch saved</string>
+    <string name="integrity_feedback_targets_saved">Target list updated</string>
+    <string name="integrity_feedback_flags_saved">Integrity flags updated</string>
+    <string name="integrity_feedback_backup_restored">Restored backups successfully</string>
+    <string name="integrity_feedback_no_backup">No backup snapshots found</string>
+    <string name="integrity_feedback_bundle_exported">Integrity bundle exported</string>
+    <string name="integrity_feedback_bundle_imported">Integrity bundle validated and restored</string>
+    <string name="integrity_feedback_remote_saved">Remote sync settings updated</string>
+    <string name="integrity_feedback_remote_up_to_date">Remote data is up to date</string>
+    <string name="integrity_feedback_remote_update_found">Remote update available</string>
+    <string name="integrity_feedback_remote_synced">Remote data validated and synced</string>
+    <string name="integrity_feedback_error">Operation failed: %1$s</string>
 </resources>

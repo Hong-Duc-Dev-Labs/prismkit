@@ -2,8 +2,155 @@
 <resources>
     <string name="integrity_title">Sửa Integrity</string>
     <string name="integrity_caption">TrickyStore, Keybox &amp; Play Integrity</string>
+
     <string name="integrity_group_status">Trạng thái mô-đun</string>
-    <string name="integrity_placeholder_title">Bộ xử lý TrickyStore &amp; PIF</string>
-    <string name="integrity_placeholder_desc">Nhập Keybox, target.txt, security_patch.txt và đồng bộ hồ sơ PlayIntegrityFix sẽ có ở Giai đoạn 3.</string>
-    <string name="integrity_placeholder_badge">GĐ 3</string>
+    <string name="integrity_group_flags">Cờ giả lập</string>
+    <string name="integrity_group_config">Cấu hình TrickyStore &amp; PIF</string>
+    <string name="integrity_group_bundle">Sao lưu &amp; Di chuyển</string>
+    <string name="integrity_group_sync">Đồng bộ dữ liệu từ xa</string>
+
+    <string name="integrity_tricky_title">Cầu nối TrickyStore</string>
+    <string name="integrity_tricky_ready">Đã phát hiện mô-đun &amp; /data/adb/tricky_store</string>
+    <string name="integrity_tricky_missing">Không phát hiện mô-đun TrickyStore đang hoạt động</string>
+    <string name="integrity_pif_title">PlayIntegrityFix / Fork</string>
+    <string name="integrity_pif_detected">Tệp đang dùng: %1$s</string>
+    <string name="integrity_pif_missing">Không phát hiện mô-đun PIF hoặc pif.json</string>
+    <string name="integrity_root_required_desc">Cấp quyền Root trong Cài đặt để đọc hoặc ghi cấu hình trong /data/adb</string>
+    <string name="integrity_status_active">Hoạt động</string>
+    <string name="integrity_status_missing">Không tìm thấy</string>
+    <string name="integrity_status_root_needed">Cần Root</string>
+
+    <string name="integrity_refresh_title">Làm mới nền tảng</string>
+    <string name="integrity_refresh_desc">Quét lại TrickyStore, tệp PIF và bản sao lưu</string>
+    <string name="integrity_status_scanning">Đang quét…</string>
+
+    <string name="integrity_restore_title">Khôi phục bản sao lưu .bak</string>
+    <string name="integrity_restore_desc_available">Khôi phục bản chụp cấu hình TrickyStore &amp; PIF trước đó</string>
+    <string name="integrity_restore_desc_none">Bản sao lưu được tạo tự động trước mỗi lần ghi</string>
+    <string name="integrity_restore_ready">Có bản sao lưu</string>
+    <string name="integrity_restore_none">Không có</string>
+    <string name="integrity_restore_dialog_title">Khôi phục sao lưu</string>
+    <string name="integrity_restore_dialog_desc">Ghi đè các tệp TrickyStore và PIF hiện tại bằng bản sao lưu .bak mới nhất?</string>
+    <string name="integrity_restore_confirm">Khôi phục ngay</string>
+
+    <string name="integrity_flag_spoof_gms_title">Giả lập Google Play Services</string>
+    <string name="integrity_flag_spoof_gms_desc">Áp dụng thuộc tính PIF cho com.google.android.gms</string>
+    <string name="integrity_flag_spoof_vending_title">Giả lập Play Store</string>
+    <string name="integrity_flag_spoof_vending_desc">Bật giả lập thiết bị/SDK cho kiểm tra Play Integrity</string>
+    <string name="integrity_flag_spoof_keybox_title">Cầu nối chứng thực Keybox</string>
+    <string name="integrity_flag_spoof_keybox_desc">Bật thay thế chuỗi chứng chỉ keybox phần cứng</string>
+    <string name="integrity_flag_keybox_all_title">Keybox cho mọi ứng dụng</string>
+    <string name="integrity_flag_keybox_all_desc">Cho phép can thiệp chứng thực ngoài Google Play Services</string>
+    <string name="integrity_flag_force_broken_tee_title">Ép dự phòng TEE lỗi</string>
+    <string name="integrity_flag_force_broken_tee_desc">Dùng tạo chứng chỉ lá khi TEE phần cứng bị hỏng</string>
+
+    <string name="integrity_pif_editor_title">Hồ sơ PIF (pif.json)</string>
+    <string name="integrity_pif_editor_empty">Chưa tải hồ sơ — chạm để cấu hình hoặc nhập</string>
+    <string name="integrity_pif_editor_summary">%1$s • %2$s</string>
+    <string name="integrity_pif_mode_fields">Trường</string>
+    <string name="integrity_pif_mode_json">JSON thô</string>
+    <string name="integrity_pif_field_manufacturer">MANUFACTURER</string>
+    <string name="integrity_pif_field_model">MODEL</string>
+    <string name="integrity_pif_field_product">PRODUCT</string>
+    <string name="integrity_pif_field_device">DEVICE</string>
+    <string name="integrity_pif_field_fingerprint">FINGERPRINT</string>
+    <string name="integrity_pif_field_security_patch">SECURITY_PATCH (yyyy-MM-dd)</string>
+    <string name="integrity_pif_field_sdk_int">DEVICE_INITIAL_SDK_INT</string>
+    <string name="integrity_pif_json_label">Nội dung pif.json</string>
+
+    <string name="integrity_keybox_title">Keybox XML (keybox.xml)</string>
+    <string name="integrity_keybox_empty">Chưa cấu hình keybox (tự cung cấp XML của bạn)</string>
+    <string name="integrity_keybox_valid_summary">DeviceID: %1$s • %2$d khóa (%3$s) • %4$d chứng chỉ</string>
+    <string name="integrity_keybox_invalid_summary">Keybox XML không hợp lệ: %1$s</string>
+    <string name="integrity_keybox_badge_valid">Hợp lệ</string>
+    <string name="integrity_keybox_badge_invalid">Không hợp lệ</string>
+    <string name="integrity_keybox_badge_empty">Chưa đặt</string>
+    <string name="integrity_keybox_reveal_label">Hiện khóa riêng tư để chỉnh sửa</string>
+    <string name="integrity_keybox_masked_hint">Khóa riêng tư được ẩn mặc định. Bật Hiện khóa để sửa XML hoặc nhập tệp .xml mới.</string>
+    <string name="integrity_keybox_reveal_required_error">Hãy bật Hiện khóa để sửa XML thô, hoặc dùng Nhập .xml</string>
+    <string name="integrity_keybox_import_file">Nhập .xml</string>
+    <string name="integrity_keybox_xml_label">Keybox XML</string>
+
+    <string name="integrity_patch_title">Bản vá bảo mật (security_patch.txt)</string>
+    <string name="integrity_patch_unset">Chưa cấu hình (dùng thuộc tính máy)</string>
+    <string name="integrity_patch_summary">Chung: %1$s • Sys: %2$s • Boot: %3$s • Vendor: %4$s</string>
+    <string name="integrity_patch_unset_short">—</string>
+    <string name="integrity_patch_dialog_title">Ngày bản vá bảo mật</string>
+    <string name="integrity_patch_field_all">Chung (yyyyMMdd / prop / no)</string>
+    <string name="integrity_patch_field_system">Ghi đè System</string>
+    <string name="integrity_patch_field_boot">Ghi đè Boot</string>
+    <string name="integrity_patch_field_vendor">Ghi đè Vendor</string>
+    <string name="integrity_patch_action_today">Hôm nay</string>
+    <string name="integrity_patch_action_from_pif">Từ PIF</string>
+    <string name="integrity_patch_action_clear">Xóa</string>
+
+    <string name="integrity_targets_title">Danh sách đích (target.txt)</string>
+    <string name="integrity_targets_desc">Cấu hình chế độ chứng thực Auto, Leaf (?) và Generate (!) cho từng ứng dụng</string>
+    <string name="integrity_targets_count">%1$d ứng dụng</string>
+
+    <string name="integrity_export_title">Xuất gói Integrity</string>
+    <string name="integrity_export_desc">Lưu PIF, danh sách đích, bản vá và cờ ra tệp JSON di động</string>
+    <string name="integrity_export_dialog_title">Xuất gói Integrity</string>
+    <string name="integrity_export_dialog_desc">Chọn có đính kèm khóa riêng tư Keybox XML vào tệp JSON xuất ra hay không.</string>
+    <string name="integrity_export_include_keybox">Bao gồm Keybox XML (khóa riêng tư)</string>
+    <string name="integrity_export_confirm">Chọn nơi lưu</string>
+
+    <string name="integrity_import_title">Nhập gói Integrity</string>
+    <string name="integrity_import_desc">Xác thực và khôi phục gói JSON PrismKit đã xuất trước đó</string>
+
+    <string name="integrity_sync_url_title">Nguồn đồng bộ từ xa</string>
+    <string name="integrity_sync_url_unset">Chưa cấu hình — nhập URL gốc HTTPS chuẩn Toolbox-data</string>
+    <string name="integrity_sync_url_dialog_title">URL gốc đồng bộ từ xa</string>
+    <string name="integrity_sync_url_hint">URL gốc HTTPS (vd: https://host/repo/branch/)</string>
+    <string name="integrity_sync_clear">Xóa</string>
+    <string name="integrity_sync_auto_pif_title">Tự áp dụng PIF từ xa</string>
+    <string name="integrity_sync_auto_pif_desc">Ghi Pif-props.json hợp lệ vào cấu hình PIF khi đồng bộ</string>
+    <string name="integrity_sync_auto_patch_title">Tự áp dụng bản vá từ PIF</string>
+    <string name="integrity_sync_auto_patch_desc">Cập nhật security_patch.txt theo ngày vá của PIF vừa tải</string>
+    <string name="integrity_sync_auto_keybox_title">Tải Keybox tùy chọn từ xa</string>
+    <string name="integrity_sync_auto_keybox_desc">Chỉ tải và xác thực Keybox.xml khi người dùng bật rõ ràng</string>
+    <string name="integrity_sync_check_title">Kiểm tra cập nhật</string>
+    <string name="integrity_sync_check_desc_version">Cục bộ: %1$s • Từ xa: %2$s</string>
+    <string name="integrity_sync_check_desc_never">So sánh date-update.txt từ xa với phiên bản đã lưu</string>
+    <string name="integrity_sync_badge_update">Có bản mới</string>
+    <string name="integrity_sync_badge_current">Mới nhất</string>
+    <string name="integrity_sync_now_title">Đồng bộ dữ liệu ngay</string>
+    <string name="integrity_sync_now_desc_cached">Bộ đệm: PIF %1$s • Thiết bị %2$d • App props %3$d</string>
+
+    <string name="targets_title">Danh sách đích</string>
+    <string name="targets_caption">Chế độ target.txt của TrickyStore theo ứng dụng</string>
+    <string name="targets_search_hint">Tìm tên ứng dụng hoặc gói…</string>
+    <string name="targets_add_package_cd">Thêm tên gói thủ công</string>
+    <string name="targets_add_dialog_title">Thêm gói đích</string>
+    <string name="targets_add_package_hint">com.example.app</string>
+    <string name="targets_add_invalid_package">Tên gói Android không hợp lệ</string>
+    <string name="targets_filter_all">Tất cả</string>
+    <string name="targets_filter_user">Người dùng</string>
+    <string name="targets_filter_system">Hệ thống</string>
+    <string name="targets_filter_selected">Đã chọn</string>
+    <string name="targets_mode_auto">Auto</string>
+    <string name="targets_mode_leaf">Leaf (?)</string>
+    <string name="targets_mode_gen">Gen (!)</string>
+    <string name="targets_group_packages">Ứng dụng (%1$d)</string>
+    <string name="targets_empty_title">Không có gói phù hợp</string>
+    <string name="targets_empty_desc">Thay đổi bộ lọc tìm kiếm hoặc thêm tên gói thủ công.</string>
+    <string name="targets_manual_badge">Nhập thủ công</string>
+
+    <string name="action_save">Lưu</string>
+    <string name="integrity_feedback_refreshed">Đã làm mới trạng thái nền tảng</string>
+    <string name="integrity_feedback_pif_saved">Đã lưu hồ sơ PIF</string>
+    <string name="integrity_feedback_keybox_saved">Đã xác thực và lưu Keybox XML</string>
+    <string name="integrity_feedback_keybox_imported">Đã nhập và lưu Keybox XML</string>
+    <string name="integrity_feedback_patch_saved">Đã lưu bản vá bảo mật</string>
+    <string name="integrity_feedback_targets_saved">Đã cập nhật danh sách đích</string>
+    <string name="integrity_feedback_flags_saved">Đã cập nhật cờ Integrity</string>
+    <string name="integrity_feedback_backup_restored">Đã khôi phục bản sao lưu thành công</string>
+    <string name="integrity_feedback_no_backup">Không tìm thấy bản sao lưu</string>
+    <string name="integrity_feedback_bundle_exported">Đã xuất gói Integrity</string>
+    <string name="integrity_feedback_bundle_imported">Đã xác thực và khôi phục gói Integrity</string>
+    <string name="integrity_feedback_remote_saved">Đã lưu cấu hình đồng bộ từ xa</string>
+    <string name="integrity_feedback_remote_up_to_date">Dữ liệu từ xa đang là mới nhất</string>
+    <string name="integrity_feedback_remote_update_found">Đã có bản cập nhật dữ liệu mới</string>
+    <string name="integrity_feedback_remote_synced">Đã xác thực và đồng bộ dữ liệu từ xa</string>
+    <string name="integrity_feedback_error">Thao tác thất bại: %1$s</string>
 </resources>

@@ -2,11 +2,77 @@
 <resources>
     <string name="home_title">PrismKit</string>
     <string name="home_caption">System diagnostics &amp; modular toolbox</string>
-    <string name="home_group_diagnostics">Diagnostics</string>
-    <string name="home_attestation_title">Attestation &amp; Privilege</string>
-    <string name="home_attestation_desc">Root/Shizuku status, SELinux, Keystore &amp; Play Integrity verdicts arrive in Phase 2.</string>
-    <string name="home_attestation_badge">Phase 2</string>
+
+    <string name="home_group_diagnostics">System &amp; Local Attestation</string>
+    <string name="home_group_quick_actions">Quick Actions</string>
+
+    <string name="home_attestation_title">Local Keystore2 Attestation</string>
+    <string name="home_attestation_local_note">Hardware Keystore2 certificate chain on device (not Google Play Integrity).</string>
+    <string name="home_attestation_details">Keymaster v%1$s • Patch %2$s • Chain %3$d</string>
+    <string name="home_attestation_error_prefix">Unavailable: %1$s</string>
+    <string name="home_attestation_strongbox">StrongBox</string>
+    <string name="home_attestation_tee">TEE</string>
+    <string name="home_attestation_software">Software</string>
+    <string name="home_attestation_unavailable">Broken / Unavailable</string>
+
+    <string name="home_bootloader_title">Bootloader &amp; Verified Boot</string>
+    <string name="home_bootloader_locked">Locked</string>
+    <string name="home_bootloader_unlocked">Unlocked</string>
+    <string name="home_bootloader_desc">State: %1$s</string>
+    <string name="home_bootloader_desc_with_hash">State: %1$s • Hash %2$s</string>
+
+    <string name="home_vboot_verified">Verified</string>
+    <string name="home_vboot_self_signed">Self-Signed</string>
+    <string name="home_vboot_unverified">Unverified</string>
+    <string name="home_vboot_failed">Failed</string>
+
+    <string name="home_selinux_title">SELinux Mode</string>
+    <string name="home_selinux_desc">Kernel mandatory access control enforcement state</string>
+    <string name="home_selinux_enforcing">Enforcing</string>
+    <string name="home_selinux_permissive">Permissive</string>
+    <string name="home_selinux_disabled">Disabled</string>
+
+    <string name="home_dev_adb_title">Developer Options &amp; ADB</string>
+    <string name="home_dev_adb_desc">USB debugging and Android developer configuration flags</string>
+    <string name="home_dev_adb_value">Dev: %1$s • ADB: %2$s</string>
+
+    <string name="home_backend_title">Backend Modules</string>
+    <string name="home_backend_placeholder_desc">TrickyStore &amp; PIF bridge arrives in Phase 3; YukiHook Xposed arrives in Phase 4.</string>
+
+    <string name="home_refresh_title">Refresh Diagnostics</string>
+    <string name="home_refresh_desc">Re-probe privilege status, SELinux and Local Keystore2 attestation</string>
+
     <string name="home_modules_title">Toolbox Shortcuts</string>
-    <string name="home_modules_desc">Swipe to the Tools tab or tap below to inspect upcoming modules.</string>
+    <string name="home_modules_desc">Swipe to the Tools tab or tap below to inspect modules</string>
     <string name="home_open_tools_action">Open Tools tab</string>
+
+    <string name="home_reboot_title">Reboot Device</string>
+    <string name="home_reboot_desc_root">Restart to System, Recovery or Bootloader via Root</string>
+    <string name="home_reboot_desc_non_root">Power control is gated behind Root access</string>
+    <string name="home_reboot_ready">Root ready</string>
+    <string name="home_reboot_root_required">Root required</string>
+    <string name="home_reboot_dialog_title">Reboot Device</string>
+    <string name="home_reboot_dialog_desc">Choose a reboot target and confirm. Unsaved background work will be interrupted.</string>
+    <string name="home_reboot_confirm">Reboot now</string>
+    <string name="home_reboot_target_system">System</string>
+    <string name="home_reboot_target_recovery">Recovery</string>
+    <string name="home_reboot_target_bootloader">Bootloader</string>
+    <string name="home_reboot_triggered">Reboot command sent</string>
+    <string name="home_reboot_failed">Reboot command failed</string>
+    <string name="home_diagnostics_error">Failed to collect system diagnostics</string>
+    <string name="home_reboot_unavailable_title">Root Required for Reboot</string>
+    <string name="home_reboot_unavailable_body">Rebooting into System, Recovery, or Bootloader requires active Root access. Grant Root in Settings or your root manager and refresh.</string>
+
+    <string name="home_avatar_dialog_title">Device Hero Avatar</string>
+    <string name="home_avatar_dialog_desc">Choose a new square photo from your gallery or restore the default device icon.</string>
+    <string name="home_avatar_choose_new">Choose photo</string>
+    <string name="home_avatar_remove">Remove avatar</string>
+    <string name="home_avatar_saved">Hero avatar updated</string>
+    <string name="home_avatar_save_failed">Could not load selected image</string>
+    <string name="home_avatar_removed">Hero avatar removed</string>
+
+    <string name="home_status_scanning">Scanning…</string>
+    <string name="home_status_unknown">Unknown</string>
+    <string name="home_state_on">On</string>
+    <string name="home_state_off">Off</string>
 </resources>

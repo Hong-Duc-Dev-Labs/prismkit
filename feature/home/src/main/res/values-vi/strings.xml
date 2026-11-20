@@ -2,11 +2,77 @@
 <resources>
     <string name="home_title">PrismKit</string>
     <string name="home_caption">Chẩn đoán hệ thống &amp; bộ công cụ mô-đun</string>
-    <string name="home_group_diagnostics">Chẩn đoán</string>
-    <string name="home_attestation_title">Chứng thực &amp; Đặc quyền</string>
-    <string name="home_attestation_desc">Trạng thái Root/Shizuku, SELinux, Keystore &amp; Play Integrity sẽ có ở Giai đoạn 2.</string>
-    <string name="home_attestation_badge">GĐ 2</string>
+
+    <string name="home_group_diagnostics">Hệ thống &amp; Chứng thực cục bộ</string>
+    <string name="home_group_quick_actions">Thao tác nhanh</string>
+
+    <string name="home_attestation_title">Chứng thực Keystore2 cục bộ</string>
+    <string name="home_attestation_local_note">Chuỗi chứng chỉ phần cứng Keystore2 trên máy (không phải Google Play Integrity).</string>
+    <string name="home_attestation_details">Keymaster v%1$s • Bản vá %2$s • Chuỗi %3$d</string>
+    <string name="home_attestation_error_prefix">Không khả dụng: %1$s</string>
+    <string name="home_attestation_strongbox">StrongBox</string>
+    <string name="home_attestation_tee">TEE</string>
+    <string name="home_attestation_software">Phần mềm</string>
+    <string name="home_attestation_unavailable">Lỗi / Không khả dụng</string>
+
+    <string name="home_bootloader_title">Bootloader &amp; Verified Boot</string>
+    <string name="home_bootloader_locked">Đã khóa</string>
+    <string name="home_bootloader_unlocked">Đã mở khóa</string>
+    <string name="home_bootloader_desc">Trạng thái: %1$s</string>
+    <string name="home_bootloader_desc_with_hash">Trạng thái: %1$s • Hash %2$s</string>
+
+    <string name="home_vboot_verified">Đã xác minh</string>
+    <string name="home_vboot_self_signed">Tự ký</string>
+    <string name="home_vboot_unverified">Chưa xác minh</string>
+    <string name="home_vboot_failed">Thất bại</string>
+
+    <string name="home_selinux_title">Chế độ SELinux</string>
+    <string name="home_selinux_desc">Trạng thái thực thi kiểm soát truy cập bắt buộc của kernel</string>
+    <string name="home_selinux_enforcing">Enforcing</string>
+    <string name="home_selinux_permissive">Permissive</string>
+    <string name="home_selinux_disabled">Đã tắt</string>
+
+    <string name="home_dev_adb_title">Tùy chọn nhà phát triển &amp; ADB</string>
+    <string name="home_dev_adb_desc">Trạng thái gỡ lỗi USB và cấu hình nhà phát triển Android</string>
+    <string name="home_dev_adb_value">Dev: %1$s • ADB: %2$s</string>
+
+    <string name="home_backend_title">Mô-đun nền tảng</string>
+    <string name="home_backend_placeholder_desc">Cầu nối TrickyStore &amp; PIF sẽ có ở GĐ 3; mô-đun YukiHook Xposed ở GĐ 4.</string>
+
+    <string name="home_refresh_title">Làm mới chẩn đoán</string>
+    <string name="home_refresh_desc">Kiểm tra lại đặc quyền, SELinux và chứng thực Keystore2 cục bộ</string>
+
     <string name="home_modules_title">Lối tắt công cụ</string>
-    <string name="home_modules_desc">Vuốt sang tab Công cụ hoặc chạm để xem trước các mô-đun sắp tới.</string>
+    <string name="home_modules_desc">Vuốt sang tab Công cụ hoặc chạm bên dưới để mở các mô-đun</string>
     <string name="home_open_tools_action">Mở tab Công cụ</string>
+
+    <string name="home_reboot_title">Khởi động lại thiết bị</string>
+    <string name="home_reboot_desc_root">Khởi động lại vào System, Recovery hoặc Bootloader bằng Root</string>
+    <string name="home_reboot_desc_non_root">Điều khiển nguồn yêu cầu quyền Root</string>
+    <string name="home_reboot_ready">Sẵn sàng (Root)</string>
+    <string name="home_reboot_root_required">Cần Root</string>
+    <string name="home_reboot_dialog_title">Khởi động lại thiết bị</string>
+    <string name="home_reboot_dialog_desc">Chọn đích khởi động lại và xác nhận. Tiến trình nền chưa lưu sẽ bị ngắt.</string>
+    <string name="home_reboot_confirm">Khởi động lại</string>
+    <string name="home_reboot_target_system">Hệ thống</string>
+    <string name="home_reboot_target_recovery">Recovery</string>
+    <string name="home_reboot_target_bootloader">Bootloader</string>
+    <string name="home_reboot_triggered">Đã gửi lệnh khởi động lại</string>
+    <string name="home_reboot_failed">Gửi lệnh khởi động lại thất bại</string>
+    <string name="home_diagnostics_error">Không thể thu thập chẩn đoán hệ thống</string>
+    <string name="home_reboot_unavailable_title">Cần quyền Root để khởi động lại</string>
+    <string name="home_reboot_unavailable_body">Khởi động lại vào Hệ thống, Recovery hoặc Bootloader yêu cầu quyền Root đang hoạt động. Hãy cấp Root trong Cài đặt hoặc trình quản lý root rồi làm mới.</string>
+
+    <string name="home_avatar_dialog_title">Ảnh đại diện thiết bị</string>
+    <string name="home_avatar_dialog_desc">Chọn ảnh vuông mới từ thư viện hoặc khôi phục biểu tượng thiết bị mặc định.</string>
+    <string name="home_avatar_choose_new">Chọn ảnh mới</string>
+    <string name="home_avatar_remove">Xóa ảnh đại diện</string>
+    <string name="home_avatar_saved">Đã cập nhật ảnh đại diện</string>
+    <string name="home_avatar_save_failed">Không thể đọc ảnh đã chọn</string>
+    <string name="home_avatar_removed">Đã xóa ảnh đại diện</string>
+
+    <string name="home_status_scanning">Đang quét…</string>
+    <string name="home_status_unknown">Không rõ</string>
+    <string name="home_state_on">Bật</string>
+    <string name="home_state_off">Tắt</string>
 </resources>

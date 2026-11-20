@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Cài đặt</string>
+    <string name="settings_caption">Giao diện, rung phản hồi &amp; ngôn ngữ</string>
+
+    <string name="settings_group_appearance">Giao diện</string>
+    <string name="settings_theme_system">Hệ thống</string>
+    <string name="settings_theme_light">Sáng</string>
+    <string name="settings_theme_dark">Tối</string>
+
+    <string name="settings_pitch_black_title">Nền tối đen tuyệt đối</string>
+    <string name="settings_pitch_black_desc">Dùng nền #000000 cho màn hình OLED ở chế độ tối</string>
+
+    <string name="settings_dynamic_color_title">Màu động</string>
+    <string name="settings_dynamic_color_desc">Đồng bộ bảng màu Material You từ hình nền Android 12+</string>
+    <string name="settings_accent_palette_title">Bảng màu nhấn</string>
+    <string name="settings_accent_palette_desc">Chạm màu để áp dụng chủ đề riêng (tắt màu động)</string>
+
+    <string name="settings_group_haptics">Phản hồi rung</string>
+    <string name="settings_haptics_enabled_title">Bật phản hồi rung</string>
+    <string name="settings_haptics_enabled_desc">Rung khi chạm nút, kéo thanh trượt và chuyển tab</string>
+    <string name="settings_haptic_normal">Tiêu chuẩn</string>
+    <string name="settings_haptic_stronger">Mạnh hơn</string>
+
+    <string name="settings_group_language">Ngôn ngữ</string>
+    <string name="settings_language_system">Hệ thống</string>
+    <string name="settings_language_en">English</string>
+    <string name="settings_language_vi">Tiếng Việt</string>
+
+    <string name="settings_group_about">Thông tin</string>
+    <string name="settings_version_title">Phiên bản PrismKit</string>
+    <string name="settings_licenses_title">Giới thiệu &amp; Giấy phép</string>
+    <string name="settings_licenses_desc">Google Sans Flex (SIL OFL 1.1) và thông báo mã nguồn mở</string>
+    <string name="settings_about_dialog_body">PrismKit — Bộ công cụ hệ thống Android dạng mô-đun viết bằng Kotlin, Jetpack Compose và Material 3 Expressive.\n\nPhông chữ: Google Sans Flex (SIL Open Font License 1.1).\nKiến trúc giao diện lấy cảm hứng từ sameerasw/essentials.</string>
+</resources>

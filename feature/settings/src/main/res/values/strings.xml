@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Settings</string>
+    <string name="settings_caption">Appearance, haptics &amp; language</string>
+
+    <string name="settings_group_appearance">Appearance</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+
+    <string name="settings_pitch_black_title">Pitch-black dark theme</string>
+    <string name="settings_pitch_black_desc">Use pure #000000 surfaces for OLED panels in dark mode</string>
+
+    <string name="settings_dynamic_color_title">Dynamic color</string>
+    <string name="settings_dynamic_color_desc">Match Material You wallpaper colors on Android 12+</string>
+    <string name="settings_accent_palette_title">Accent palette</string>
+    <string name="settings_accent_palette_desc">Tap a swatch to apply a custom accent (disables dynamic color)</string>
+
+    <string name="settings_group_haptics">Haptics</string>
+    <string name="settings_haptics_enabled_title">App haptics</string>
+    <string name="settings_haptics_enabled_desc">Tactile clicks, slider ticks and pager rumble</string>
+    <string name="settings_haptic_normal">Normal</string>
+    <string name="settings_haptic_stronger">Stronger</string>
+
+    <string name="settings_group_language">Language</string>
+    <string name="settings_language_system">System</string>
+    <string name="settings_language_en">English</string>
+    <string name="settings_language_vi">Tiếng Việt</string>
+
+    <string name="settings_group_about">About</string>
+    <string name="settings_version_title">PrismKit version</string>
+    <string name="settings_licenses_title">About &amp; Licenses</string>
+    <string name="settings_licenses_desc">Google Sans Flex (SIL OFL 1.1) and open-source notices</string>
+    <string name="settings_about_dialog_body">PrismKit — Modular Android system toolbox built with Kotlin, Jetpack Compose and Material 3 Expressive.\n\nTypography: Google Sans Flex (SIL Open Font License 1.1).\nUI architecture inspired by sameerasw/essentials.</string>
+</resources>

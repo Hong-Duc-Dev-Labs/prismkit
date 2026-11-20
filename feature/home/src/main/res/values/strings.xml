@@ -36,8 +36,14 @@
     <string name="home_dev_adb_desc">USB debugging and Android developer configuration flags</string>
     <string name="home_dev_adb_value">Dev: %1$s • ADB: %2$s</string>
 
-    <string name="home_backend_title">Backend Modules</string>
+    <string name="home_backend_title">Integrity &amp; Backend Modules</string>
     <string name="home_backend_placeholder_desc">TrickyStore &amp; PIF bridge arrives in Phase 3; YukiHook Xposed arrives in Phase 4.</string>
+    <string name="home_backend_live_desc">TrickyStore: %1$s • PIF: %2$s • Targets: %3$d</string>
+    <string name="home_backend_update_suffix"> • Remote update %1$s available</string>
+    <string name="home_backend_badge_ready">Ready</string>
+    <string name="home_backend_badge_update">Update</string>
+    <string name="home_backend_badge_missing">Not detected</string>
+    <string name="home_backend_badge_root_needed">Root needed</string>
 
     <string name="home_refresh_title">Refresh Diagnostics</string>
     <string name="home_refresh_desc">Re-probe privilege status, SELinux and Local Keystore2 attestation</string>

@@ -62,6 +62,7 @@ fun HomeScreen(
     contentPadding: PaddingValues = PaddingValues(0.dp),
     onCopySpec: ((label: String, value: String) -> Unit)? = null,
     onOpenTools: (() -> Unit)? = null,
+    onOpenIntegrity: (() -> Unit)? = null,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -153,6 +154,7 @@ fun HomeScreen(
                 uiState = uiState,
                 privilegeBadge = privilegeBadge,
                 onCopySpec = onCopySpec,
+                onOpenIntegrity = onOpenIntegrity,
             )
         }
 
@@ -216,6 +218,7 @@ private fun DiagnosticsCard(
     uiState: HomeUiState,
     privilegeBadge: String,
     onCopySpec: ((label: String, value: String) -> Unit)?,
+    onOpenIntegrity: (() -> Unit)?,
 ) {
     val attestation = uiState.attestation
     val diagnostics = uiState.diagnostics
@@ -309,12 +312,41 @@ private fun DiagnosticsCard(
             showChevron = false,
         )
 
+        val health = uiState.backendHealth
+        val syncStatus = uiState.remoteSyncStatus
+        val backendBadge =
+            when {
+                syncStatus.updateAvailable -> stringResource(R.string.home_backend_badge_update)
+                health == null -> privilegeBadge
+                !health.writable -> stringResource(R.string.home_backend_badge_root_needed)
+                health.available -> stringResource(R.string.home_backend_badge_ready)
+                else -> stringResource(R.string.home_backend_badge_missing)
+            }
+        val backendBaseDesc =
+            if (health != null && health.writable) {
+                stringResource(
+                    R.string.home_backend_live_desc,
+                    if (health.trickyStoreInstalled) onText else offText,
+                    if (health.pifInstalled) onText else offText,
+                    uiState.targetCount,
+                )
+            } else {
+                health?.diagnosticsMessage ?: stringResource(R.string.home_backend_placeholder_desc)
+            }
+        val backendDesc =
+            if (syncStatus.updateAvailable && !syncStatus.remoteDateVersion.isNullOrBlank()) {
+                backendBaseDesc + stringResource(R.string.home_backend_update_suffix, syncStatus.remoteDateVersion.orEmpty())
+            } else {
+                backendBaseDesc
+            }
+
         SettingsItem(
             title = stringResource(R.string.home_backend_title),
-            description = stringResource(R.string.home_backend_placeholder_desc),
-            valueText = privilegeBadge,
+            description = backendDesc,
+            valueText = backendBadge,
             icon = Icons.Rounded.Extension,
-            showChevron = false,
+            showChevron = onOpenIntegrity != null,
+            onClick = onOpenIntegrity,
         )
     }
 }

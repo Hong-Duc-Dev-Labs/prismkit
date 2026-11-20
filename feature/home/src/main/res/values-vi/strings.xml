@@ -36,8 +36,14 @@
     <string name="home_dev_adb_desc">Trạng thái gỡ lỗi USB và cấu hình nhà phát triển Android</string>
     <string name="home_dev_adb_value">Dev: %1$s • ADB: %2$s</string>
 
-    <string name="home_backend_title">Mô-đun nền tảng</string>
+    <string name="home_backend_title">Integrity &amp; Mô-đun nền tảng</string>
     <string name="home_backend_placeholder_desc">Cầu nối TrickyStore &amp; PIF sẽ có ở GĐ 3; mô-đun YukiHook Xposed ở GĐ 4.</string>
+    <string name="home_backend_live_desc">TrickyStore: %1$s • PIF: %2$s • Đích: %3$d</string>
+    <string name="home_backend_update_suffix"> • Có bản cập nhật từ xa %1$s</string>
+    <string name="home_backend_badge_ready">Sẵn sàng</string>
+    <string name="home_backend_badge_update">Cập nhật</string>
+    <string name="home_backend_badge_missing">Chưa phát hiện</string>
+    <string name="home_backend_badge_root_needed">Cần Root</string>
 
     <string name="home_refresh_title">Làm mới chẩn đoán</string>
     <string name="home_refresh_desc">Kiểm tra lại đặc quyền, SELinux và chứng thực Keystore2 cục bộ</string>

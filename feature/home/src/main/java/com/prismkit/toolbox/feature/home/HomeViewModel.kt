@@ -7,10 +7,15 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.prismkit.toolbox.backend.IntegrityBackend
+import com.prismkit.toolbox.backend.RemoteDataSyncService
 import com.prismkit.toolbox.model.AttestationReport
+import com.prismkit.toolbox.model.BackendHealth
+import com.prismkit.toolbox.model.KeyboxSummary
 import com.prismkit.toolbox.model.PrivilegeMode
 import com.prismkit.toolbox.model.PrivilegeStatus
 import com.prismkit.toolbox.model.RebootTarget
+import com.prismkit.toolbox.model.RemoteSyncStatus
 import com.prismkit.toolbox.model.SystemDiagnostics
 import com.prismkit.toolbox.privilege.PrivilegeManager
 import java.io.File
@@ -46,6 +51,10 @@ data class HomeUiState(
     val privilegeStatus: PrivilegeStatus = PrivilegeStatus(),
     val diagnostics: SystemDiagnostics? = null,
     val attestation: AttestationReport? = null,
+    val backendHealth: BackendHealth? = null,
+    val keyboxSummary: KeyboxSummary? = null,
+    val targetCount: Int = 0,
+    val remoteSyncStatus: RemoteSyncStatus = RemoteSyncStatus(),
     val avatarPath: String? = null,
     val avatarVersion: Long = 0L,
     val actionMessage: HomeFeedback? = null,
@@ -55,6 +64,8 @@ data class HomeUiState(
 class HomeViewModel(
     private val appContext: Context,
     private val privilegeManager: PrivilegeManager,
+    private val integrityBackend: IntegrityBackend? = null,
+    private val remoteSyncService: RemoteDataSyncService? = null,
     private val attestationInspector: KeystoreAttestationInspector = KeystoreAttestationInspector(),
     private val diagnosticsCollector: SystemDiagnosticsCollector =
         SystemDiagnosticsCollector(appContext, privilegeManager),
@@ -69,6 +80,22 @@ class HomeViewModel(
 
     init {
         loadSavedAvatar()
+        if (remoteSyncService != null) {
+            viewModelScope.launch {
+                remoteSyncService.status.collect { syncStatus ->
+                    _uiState.update { it.copy(remoteSyncStatus = syncStatus) }
+                }
+            }
+            viewModelScope.launch {
+                try {
+                    remoteSyncService.initialize()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Throwable) {
+                    // Initial status can remain uninitialized until explicit check/sync.
+                }
+            }
+        }
         viewModelScope.launch {
             privilegeManager.status.drop(1).collect { status ->
                 _uiState.update { it.copy(privilegeStatus = status) }
@@ -76,8 +103,22 @@ class HomeViewModel(
                 diagnosticsMutex.withLock {
                     if (status.activeMode != lastObservedMode) {
                         lastObservedMode = status.activeMode
-                        val refreshedDiagnostics = diagnosticsCollector.collect(status)
-                        _uiState.update { it.copy(diagnostics = refreshedDiagnostics) }
+                        try {
+                            val refreshedDiagnostics = diagnosticsCollector.collect(status)
+                            val refreshedBackend = collectBackendSnapshot()
+                            _uiState.update {
+                                it.copy(
+                                    diagnostics = refreshedDiagnostics,
+                                    backendHealth = refreshedBackend.health,
+                                    keyboxSummary = refreshedBackend.keyboxSummary,
+                                    targetCount = refreshedBackend.targetCount,
+                                )
+                            }
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (_: Exception) {
+                            _uiState.update { it.copy(actionMessage = HomeFeedback.DIAGNOSTICS_FAILED) }
+                        }
                     }
                 }
             }
@@ -94,17 +135,21 @@ class HomeViewModel(
                     val status = privilegeManager.refreshStatus()
                     diagnosticsMutex.withLock {
                         lastObservedMode = status.activeMode
-                        val (diagnostics, attestation) =
+                        val (diagnostics, attestation, backendSnapshot) =
                             coroutineScope {
                                 val diagDeferred = async { diagnosticsCollector.collect(status) }
                                 val attestDeferred = async { attestationInspector.inspect(appContext) }
-                                diagDeferred.await() to attestDeferred.await()
+                                val backendDeferred = async { collectBackendSnapshot() }
+                                Triple(diagDeferred.await(), attestDeferred.await(), backendDeferred.await())
                             }
                         _uiState.update {
                             it.copy(
                                 privilegeStatus = status,
                                 diagnostics = diagnostics,
                                 attestation = attestation,
+                                backendHealth = backendSnapshot.health,
+                                keyboxSummary = backendSnapshot.keyboxSummary,
+                                targetCount = backendSnapshot.targetCount,
                             )
                         }
                     }
@@ -116,6 +161,41 @@ class HomeViewModel(
                     _uiState.update { it.copy(isLoading = false) }
                 }
             }
+    }
+
+    private data class BackendSnapshot(
+        val health: BackendHealth?,
+        val keyboxSummary: KeyboxSummary?,
+        val targetCount: Int,
+    )
+
+    private suspend fun collectBackendSnapshot(): BackendSnapshot {
+        val backend = integrityBackend ?: return BackendSnapshot(null, null, 0)
+        val health =
+            try {
+                backend.probeHealth()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Throwable) {
+                null
+            }
+        val keyboxSummary =
+            if (health?.writable == true) {
+                backend.readKeyboxSummary().getOrNull()
+            } else {
+                null
+            }
+        val targetCount =
+            if (health?.writable == true) {
+                backend.readTargets().getOrNull()?.size ?: 0
+            } else {
+                0
+            }
+        return BackendSnapshot(
+            health = health,
+            keyboxSummary = keyboxSummary,
+            targetCount = targetCount,
+        )
     }
 
     fun saveAvatarFromUri(uri: Uri) {
@@ -256,11 +336,18 @@ class HomeViewModel(
 class HomeViewModelFactory(
     private val appContext: Context,
     private val privilegeManager: PrivilegeManager,
+    private val integrityBackend: IntegrityBackend? = null,
+    private val remoteSyncService: RemoteDataSyncService? = null,
 ) : ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         if (modelClass.isAssignableFrom(HomeViewModel::class.java)) {
-            return HomeViewModel(appContext.applicationContext, privilegeManager) as T
+            return HomeViewModel(
+                appContext = appContext.applicationContext,
+                privilegeManager = privilegeManager,
+                integrityBackend = integrityBackend,
+                remoteSyncService = remoteSyncService,
+            ) as T
         }
         throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
     }

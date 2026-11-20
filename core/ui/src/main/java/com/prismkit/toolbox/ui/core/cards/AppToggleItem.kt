@@ -190,7 +190,7 @@ fun AppToggleItem(
 
     if (showToggle) {
         ListItem(
-            checked = isChecked && enabled,
+            checked = isChecked,
             onCheckedChange = { checked ->
                 if (enabled) {
                     HapticUtil.performVirtualKeyHaptic(view)
@@ -208,7 +208,7 @@ fun AppToggleItem(
             supportingContent = supporting,
             trailingContent = {
                 Switch(
-                    checked = if (enabled) isChecked else false,
+                    checked = isChecked,
                     onCheckedChange = null,
                     enabled = enabled,
                 )

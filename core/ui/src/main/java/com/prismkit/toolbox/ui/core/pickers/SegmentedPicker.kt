@@ -24,6 +24,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.prismkit.toolbox.ui.theme.ExpressiveRadius
 import com.prismkit.toolbox.utils.HapticUtil
@@ -40,6 +41,10 @@ fun <T> SegmentedPicker(
     enabled: Boolean = true,
 ) {
     val view = LocalView.current
+
+    val isDense = items.size >= 4
+    val horizontalPadding = if (isDense) 4.dp else 8.dp
+    val labelStyle = if (isDense) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelLarge
 
     Row(
         modifier =
@@ -81,14 +86,17 @@ fun <T> SegmentedPicker(
                                 HapticUtil.performUIHaptic(view)
                                 onItemSelected(item)
                             }
-                        }.padding(vertical = 10.dp, horizontal = 12.dp),
+                        }.padding(vertical = 10.dp, horizontal = horizontalPadding),
             ) {
                 Text(
                     text = label,
-                    style = MaterialTheme.typography.labelLarge,
+                    style = labelStyle,
                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                     color = animatedTextColor,
                     textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }

@@ -34,12 +34,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import coil.request.ImageRequest
+import java.util.Locale
 import com.prismkit.toolbox.core.ui.R
 import com.prismkit.toolbox.ui.core.containers.RoundedCardContainer
 import com.prismkit.toolbox.ui.theme.ExpressiveRadius
@@ -57,6 +60,7 @@ data class DeviceHeroUiState(
     val storageInfo: String,
     val privilegeBadge: String,
     val avatarUri: String? = null,
+    val avatarCacheKey: Long = 0L,
 )
 
 @Composable
@@ -67,7 +71,7 @@ fun rememberDefaultDeviceHeroState(
     val storageUnavailable = stringResource(R.string.device_storage_unavailable)
     return remember(privilegeBadge, avatarUri, storageUnavailable) {
         val model = Build.MODEL
-        val brand = Build.BRAND.replaceFirstChar { it.uppercase() }
+        val brand = Build.BRAND.replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.ROOT) else it.toString() }
         val modelName = if (model.contains(brand, ignoreCase = true)) model else "$brand $model"
         val deviceSubtitle = "${Build.DEVICE} • ${Build.HARDWARE}"
         val androidVersion = "Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})"
@@ -100,6 +104,7 @@ fun DeviceHeroCard(
     state: DeviceHeroUiState = rememberDefaultDeviceHeroState(),
     modifier: Modifier = Modifier,
     onCopySpec: ((label: String, value: String) -> Unit)? = null,
+    onAvatarClick: (() -> Unit)? = null,
 ) {
     val view = LocalView.current
     val modelLabel = stringResource(R.string.device_spec_model)
@@ -107,98 +112,33 @@ fun DeviceHeroCard(
     val storageLabel = stringResource(R.string.device_spec_storage)
     val securityPatchLabel = stringResource(R.string.device_spec_security_patch)
 
+    fun copyClick(
+        label: String,
+        value: String,
+    ): (() -> Unit)? =
+        onCopySpec?.let { callback ->
+            {
+                HapticUtil.performVirtualKeyHaptic(view)
+                callback(label, value)
+            }
+        }
+
     RoundedCardContainer(
         modifier = modifier.fillMaxWidth(),
         cornerRadius = ExpressiveRadius.Card,
         spacing = 2.dp,
     ) {
-        // Main Device Banner Row
-        Box(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .clip(MaterialTheme.shapes.extraSmall)
-                    .background(MaterialTheme.colorScheme.surfaceBright)
-                    .then(
-                        if (onCopySpec != null) {
-                            Modifier.clickable {
-                                HapticUtil.performVirtualKeyHaptic(view)
-                                onCopySpec(modelLabel, "${state.modelName} (${state.deviceSubtitle})")
-                            }
-                        } else {
-                            Modifier
-                        },
-                    )
-                    .padding(20.dp),
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Box(
-                    modifier =
-                        Modifier
-                            .size(52.dp)
-                            .clip(CircleShape)
-                            .background(ColorUtil.getPastelColorFor("Device")),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    if (!state.avatarUri.isNullOrBlank()) {
-                        AsyncImage(
-                            model = state.avatarUri,
-                            contentDescription = state.modelName,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.size(52.dp).clip(CircleShape),
-                        )
-                    } else {
-                        Icon(
-                            imageVector = Icons.Rounded.PhoneAndroid,
-                            contentDescription = null,
-                            tint = ColorUtil.getVibrantColorFor("Device"),
-                            modifier = Modifier.size(28.dp),
-                        )
+        DeviceBannerRow(
+            state = state,
+            onCopyBanner = copyClick(modelLabel, "${state.modelName} (${state.deviceSubtitle})"),
+            onAvatarClick =
+                onAvatarClick?.let { callback ->
+                    {
+                        HapticUtil.performVirtualKeyHaptic(view)
+                        callback()
                     }
-                }
-
-                Spacer(Modifier.width(16.dp))
-
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = state.modelName,
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Spacer(Modifier.height(2.dp))
-                    Text(
-                        text = state.deviceSubtitle,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-
-                Spacer(Modifier.width(8.dp))
-
-                Box(
-                    modifier =
-                        Modifier
-                            .clip(RoundedCornerShape(ExpressiveRadius.Pill))
-                            .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f))
-                            .padding(horizontal = 10.dp, vertical = 4.dp),
-                ) {
-                    Text(
-                        text = state.privilegeBadge,
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                }
-            }
-        }
+                },
+        )
 
         Row(
             modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max),
@@ -210,13 +150,7 @@ fun DeviceHeroCard(
                 icon = Icons.Rounded.Android,
                 colorKey = "Android",
                 modifier = Modifier.weight(1f).fillMaxHeight(),
-                onClick =
-                    onCopySpec?.let { callback ->
-                        {
-                            HapticUtil.performVirtualKeyHaptic(view)
-                            callback(osLabel, state.androidVersion)
-                        }
-                    },
+                onClick = copyClick(osLabel, state.androidVersion),
             )
             SpecTile(
                 label = storageLabel,
@@ -224,13 +158,7 @@ fun DeviceHeroCard(
                 icon = Icons.Rounded.SdStorage,
                 colorKey = "Storage",
                 modifier = Modifier.weight(1f).fillMaxHeight(),
-                onClick =
-                    onCopySpec?.let { callback ->
-                        {
-                            HapticUtil.performVirtualKeyHaptic(view)
-                            callback(storageLabel, state.storageInfo)
-                        }
-                    },
+                onClick = copyClick(storageLabel, state.storageInfo),
             )
         }
 
@@ -240,14 +168,103 @@ fun DeviceHeroCard(
             icon = Icons.Rounded.Security,
             colorKey = "SecurityPatch",
             modifier = Modifier.fillMaxWidth(),
-            onClick =
-                onCopySpec?.let { callback ->
-                    {
-                        HapticUtil.performVirtualKeyHaptic(view)
-                        callback(securityPatchLabel, state.securityPatch)
-                    }
-                },
+            onClick = copyClick(securityPatchLabel, state.securityPatch),
         )
+    }
+}
+
+@Composable
+private fun DeviceBannerRow(
+    state: DeviceHeroUiState,
+    onCopyBanner: (() -> Unit)?,
+    onAvatarClick: (() -> Unit)?,
+) {
+    val context = LocalContext.current
+
+    Box(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clip(MaterialTheme.shapes.extraSmall)
+                .background(MaterialTheme.colorScheme.surfaceBright)
+                .then(if (onCopyBanner != null) Modifier.clickable(onClick = onCopyBanner) else Modifier)
+                .padding(20.dp),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Box(
+                modifier =
+                    Modifier
+                        .size(52.dp)
+                        .clip(CircleShape)
+                        .background(ColorUtil.getPastelColorFor("Device"))
+                        .then(if (onAvatarClick != null) Modifier.clickable(onClick = onAvatarClick) else Modifier),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (!state.avatarUri.isNullOrBlank()) {
+                    AsyncImage(
+                        model =
+                            ImageRequest
+                                .Builder(context)
+                                .data(state.avatarUri)
+                                .memoryCacheKey("${state.avatarUri}_${state.avatarCacheKey}")
+                                .diskCacheKey("${state.avatarUri}_${state.avatarCacheKey}")
+                                .crossfade(true)
+                                .build(),
+                        contentDescription = stringResource(R.string.cd_change_avatar),
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.size(52.dp).clip(CircleShape),
+                    )
+                } else {
+                    Icon(
+                        imageVector = Icons.Rounded.PhoneAndroid,
+                        contentDescription = if (onAvatarClick != null) stringResource(R.string.cd_change_avatar) else null,
+                        tint = ColorUtil.getVibrantColorFor("Device"),
+                        modifier = Modifier.size(28.dp),
+                    )
+                }
+            }
+
+            Spacer(Modifier.width(16.dp))
+
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = state.modelName,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = state.deviceSubtitle,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+
+            Spacer(Modifier.width(8.dp))
+
+            Box(
+                modifier =
+                    Modifier
+                        .clip(RoundedCornerShape(ExpressiveRadius.Pill))
+                        .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f))
+                        .padding(horizontal = 10.dp, vertical = 4.dp),
+            ) {
+                Text(
+                    text = state.privilegeBadge,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+        }
     }
 }
 

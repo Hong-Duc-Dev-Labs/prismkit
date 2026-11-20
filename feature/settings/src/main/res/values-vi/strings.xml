@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_title">Cài đặt</string>
-    <string name="settings_caption">Giao diện, rung phản hồi &amp; ngôn ngữ</string>
+    <string name="settings_caption">Giao diện, quyền, rung phản hồi &amp; ngôn ngữ</string>
 
     <string name="settings_group_appearance">Giao diện</string>
     <string name="settings_theme_system">Hệ thống</string>
@@ -15,6 +15,67 @@
     <string name="settings_dynamic_color_desc">Đồng bộ bảng màu Material You từ hình nền Android 12+</string>
     <string name="settings_accent_palette_title">Bảng màu nhấn</string>
     <string name="settings_accent_palette_desc">Chạm màu để áp dụng chủ đề riêng (tắt màu động)</string>
+
+    <string name="settings_group_permissions">Đặc quyền &amp; Quyền hạn</string>
+    <string name="settings_priv_mode_title">Phương thức thực thi</string>
+    <string name="settings_priv_mode_active_caption">Đang dùng: %1$s (Tự động ưu tiên Root, rồi Shizuku)</string>
+    <string name="settings_priv_pref_auto">Tự động</string>
+    <string name="settings_priv_pref_root">Root</string>
+    <string name="settings_priv_pref_shizuku">Shizuku</string>
+    <string name="settings_priv_pref_standard">Thường</string>
+
+    <string name="settings_root_fallback_title">Chế độ Root Dự phòng</string>
+    <string name="settings_root_fallback_desc">Dùng Root một lần để cấp WRITE_SETTINGS &amp; WRITE_SECURE_SETTINGS</string>
+
+    <string name="settings_perm_root_title">Quyền Root (su)</string>
+    <string name="settings_perm_root_desc_granted">Shell siêu người dùng và ghi tệp nguyên tử qua Root đã sẵn sàng.</string>
+    <string name="settings_perm_root_desc_missing">Chưa có Root hoặc bị từ chối. Hãy cấp quyền trong Magisk, KernelSU hoặc APatch.</string>
+
+    <string name="settings_perm_shizuku_title">Cấp quyền Shizuku</string>
+    <string name="settings_perm_shizuku_desc_authorized">Dịch vụ Shizuku đang hoạt động và đã được cấp phép.</string>
+    <string name="settings_perm_shizuku_desc_running">Dịch vụ Shizuku đang chạy. Chạm Cấp phép để cho phép PrismKit.</string>
+    <string name="settings_perm_shizuku_desc_stopped">Đã cài Shizuku, nhưng dịch vụ nền chưa được khởi chạy.</string>
+    <string name="settings_perm_shizuku_desc_missing">Thiết bị chưa cài ứng dụng Shizuku.</string>
+
+    <string name="settings_perm_overlay_title">Hiển thị trên ứng dụng khác</string>
+    <string name="settings_perm_overlay_desc">Cần thiết để hiển thị khung nổi đo FPS &amp; CPU.</string>
+
+    <string name="settings_perm_storage_title">Bộ nhớ &amp; Tài liệu (SAF)</string>
+    <string name="settings_perm_storage_desc">Sử dụng Photo Picker &amp; Storage Access Framework; không cần quyền truy cập bộ nhớ rộng.</string>
+
+    <string name="settings_perm_write_settings_title">Sửa đổi cài đặt hệ thống</string>
+    <string name="settings_perm_write_settings_desc">Cho phép ghi cài đặt hệ thống khi chạy ở chế độ dự phòng không cần root liên tục.</string>
+
+    <string name="settings_perm_action_recheck">Kiểm tra lại</string>
+    <string name="settings_perm_action_request_root">Cấp Root</string>
+    <string name="settings_perm_action_authorize">Cấp phép</string>
+    <string name="settings_perm_action_refresh">Làm mới</string>
+    <string name="settings_perm_action_open_settings">Mở Cài đặt</string>
+    <string name="settings_perm_action_app_settings">Thông tin ứng dụng</string>
+    <string name="settings_perm_action_grant_root">Cấp qua Root</string>
+    <string name="settings_perm_action_grant_shizuku">Cấp qua Shizuku</string>
+
+    <string name="settings_dep_integrity">Sửa Integrity &amp; Keybox</string>
+    <string name="settings_dep_diagnostics">SELinux &amp; Chẩn đoán hệ thống</string>
+    <string name="settings_dep_reboot">Khởi động lại nhanh</string>
+    <string name="settings_dep_overlay">Khung nổi FPS &amp; CPU</string>
+    <string name="settings_dep_overlay_non_root">Khung nổi FPS &amp; CPU không Root</string>
+    <string name="settings_dep_avatar">Chọn ảnh đại diện thiết bị</string>
+    <string name="settings_dep_payload">Giải nén OTA Payload</string>
+    <string name="settings_dep_backup">Xuất / Nhập cấu hình</string>
+    <string name="settings_dep_fallback">Chế độ Root Dự phòng</string>
+
+    <string name="settings_feedback_fallback_granted">Đã cấp quyền dự phòng qua Root</string>
+    <string name="settings_feedback_root_required_fallback">Cần quyền Root để cấp quyền dự phòng</string>
+    <string name="settings_feedback_root_granted">Đã cấp quyền Root</string>
+    <string name="settings_feedback_root_denied">Không có quyền Root hoặc bị từ chối</string>
+    <string name="settings_feedback_shizuku_not_installed">Chưa cài ứng dụng Shizuku</string>
+    <string name="settings_feedback_shizuku_not_running">Dịch vụ Shizuku chưa chạy</string>
+    <string name="settings_feedback_shizuku_status_updated">Đã làm mới trạng thái Shizuku</string>
+    <string name="settings_feedback_write_settings_granted">Đã cấp WRITE_SETTINGS qua Root</string>
+    <string name="settings_feedback_overlay_granted">Đã cấp quyền hiển thị nổi</string>
+    <string name="settings_feedback_action_failed">Thao tác cấp quyền thất bại</string>
+    <string name="settings_intent_unavailable">Không thể mở màn hình cài đặt hệ thống</string>
 
     <string name="settings_group_haptics">Phản hồi rung</string>
     <string name="settings_haptics_enabled_title">Bật phản hồi rung</string>

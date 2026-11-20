@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_title">Settings</string>
-    <string name="settings_caption">Appearance, haptics &amp; language</string>
+    <string name="settings_caption">Appearance, permissions, haptics &amp; language</string>
 
     <string name="settings_group_appearance">Appearance</string>
     <string name="settings_theme_system">System</string>
@@ -15,6 +15,67 @@
     <string name="settings_dynamic_color_desc">Match Material You wallpaper colors on Android 12+</string>
     <string name="settings_accent_palette_title">Accent palette</string>
     <string name="settings_accent_palette_desc">Tap a swatch to apply a custom accent (disables dynamic color)</string>
+
+    <string name="settings_group_permissions">Privilege &amp; Permissions</string>
+    <string name="settings_priv_mode_title">Execution backend</string>
+    <string name="settings_priv_mode_active_caption">Active mode: %1$s (Auto prefers Root, then Shizuku)</string>
+    <string name="settings_priv_pref_auto">Auto</string>
+    <string name="settings_priv_pref_root">Root</string>
+    <string name="settings_priv_pref_shizuku">Shizuku</string>
+    <string name="settings_priv_pref_standard">Standard</string>
+
+    <string name="settings_root_fallback_title">Root Fallback Mode</string>
+    <string name="settings_root_fallback_desc">Use Root once to grant WRITE_SETTINGS &amp; WRITE_SECURE_SETTINGS</string>
+
+    <string name="settings_perm_root_title">Root Access (su)</string>
+    <string name="settings_perm_root_desc_granted">Superuser shell and atomic root file IPC are ready.</string>
+    <string name="settings_perm_root_desc_missing">Root unavailable or denied. Grant access in Magisk, KernelSU, or APatch.</string>
+
+    <string name="settings_perm_shizuku_title">Shizuku Authorization</string>
+    <string name="settings_perm_shizuku_desc_authorized">Shizuku binder is active and authorized for ADB-level operations.</string>
+    <string name="settings_perm_shizuku_desc_running">Shizuku service is running. Tap Authorize to allow PrismKit.</string>
+    <string name="settings_perm_shizuku_desc_stopped">Shizuku is installed, but its background service is not running.</string>
+    <string name="settings_perm_shizuku_desc_missing">Shizuku app is not installed on this device.</string>
+
+    <string name="settings_perm_overlay_title">Draw Over Other Apps</string>
+    <string name="settings_perm_overlay_desc">Required to display the floating FPS &amp; CPU monitor pill.</string>
+
+    <string name="settings_perm_storage_title">Storage &amp; Documents (SAF)</string>
+    <string name="settings_perm_storage_desc">Uses Android Photo Picker &amp; Storage Access Framework; no broad storage permission required.</string>
+
+    <string name="settings_perm_write_settings_title">Modify System Settings</string>
+    <string name="settings_perm_write_settings_desc">Allows fallback writes to system settings when operating without continuous root shell.</string>
+
+    <string name="settings_perm_action_recheck">Re-check</string>
+    <string name="settings_perm_action_request_root">Grant Root</string>
+    <string name="settings_perm_action_authorize">Authorize</string>
+    <string name="settings_perm_action_refresh">Refresh</string>
+    <string name="settings_perm_action_open_settings">Open Settings</string>
+    <string name="settings_perm_action_app_settings">App Settings</string>
+    <string name="settings_perm_action_grant_root">Grant via Root</string>
+    <string name="settings_perm_action_grant_shizuku">Grant via Shizuku</string>
+
+    <string name="settings_dep_integrity">Integrity Fix &amp; Keybox</string>
+    <string name="settings_dep_diagnostics">SELinux &amp; System Diagnostics</string>
+    <string name="settings_dep_reboot">Reboot Actions</string>
+    <string name="settings_dep_overlay">FPS &amp; CPU Floating Overlay</string>
+    <string name="settings_dep_overlay_non_root">Non-root FPS &amp; CPU Overlay</string>
+    <string name="settings_dep_avatar">Hero Avatar Picker</string>
+    <string name="settings_dep_payload">OTA Payload Dumper</string>
+    <string name="settings_dep_backup">Config Export / Import</string>
+    <string name="settings_dep_fallback">Root Fallback Mode</string>
+
+    <string name="settings_feedback_fallback_granted">Fallback permissions granted via Root</string>
+    <string name="settings_feedback_root_required_fallback">Root access is needed to grant fallback permissions</string>
+    <string name="settings_feedback_root_granted">Root access granted</string>
+    <string name="settings_feedback_root_denied">Root access unavailable or denied</string>
+    <string name="settings_feedback_shizuku_not_installed">Shizuku app is not installed</string>
+    <string name="settings_feedback_shizuku_not_running">Shizuku service is not running</string>
+    <string name="settings_feedback_shizuku_status_updated">Shizuku status refreshed</string>
+    <string name="settings_feedback_write_settings_granted">WRITE_SETTINGS granted via Root</string>
+    <string name="settings_feedback_overlay_granted">Overlay permission granted</string>
+    <string name="settings_feedback_action_failed">Permission action failed</string>
+    <string name="settings_intent_unavailable">Unable to open system settings screen</string>
 
     <string name="settings_group_haptics">Haptics</string>
     <string name="settings_haptics_enabled_title">App haptics</string>

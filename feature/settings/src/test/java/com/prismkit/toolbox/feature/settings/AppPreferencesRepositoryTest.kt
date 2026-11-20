@@ -2,6 +2,7 @@ package com.prismkit.toolbox.feature.settings
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.edit
+import com.prismkit.toolbox.model.PrivilegePreference
 import com.prismkit.toolbox.utils.AppHapticMode
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
@@ -40,6 +41,8 @@ class AppPreferencesRepositoryTest {
             assertTrue(prefs.hapticsEnabled)
             assertEquals(AppHapticMode.ENABLED, prefs.hapticMode)
             assertEquals("", prefs.languageTag)
+            assertEquals(PrivilegePreference.AUTO, prefs.privilegePreference)
+            assertFalse(prefs.rootFallbackEnabled)
 
             scope.coroutineContext.job.cancelAndJoin()
         }
@@ -60,6 +63,8 @@ class AppPreferencesRepositoryTest {
                 hapticsEnabled = false,
                 hapticMode = AppHapticMode.STRONGER,
                 languageTag = "vi",
+                privilegePreference = PrivilegePreference.SHIZUKU,
+                rootFallbackEnabled = true,
             )
             scope1.coroutineContext.job.cancelAndJoin()
 
@@ -75,6 +80,8 @@ class AppPreferencesRepositoryTest {
             assertFalse(reloaded.hapticsEnabled)
             assertEquals(AppHapticMode.STRONGER, reloaded.hapticMode)
             assertEquals("vi", reloaded.languageTag)
+            assertEquals(PrivilegePreference.SHIZUKU, reloaded.privilegePreference)
+            assertTrue(reloaded.rootFallbackEnabled)
 
             scope2.coroutineContext.job.cancelAndJoin()
         }
@@ -103,6 +110,7 @@ class AppPreferencesRepositoryTest {
             dataStore.edit { prefs ->
                 prefs[AppPreferencesRepository.KEY_THEME_MODE] = "INVALID_MODE"
                 prefs[AppPreferencesRepository.KEY_HAPTIC_MODE] = "DISABLED"
+                prefs[AppPreferencesRepository.KEY_PRIVILEGE_PREFERENCE] = "BOGUS_PREF"
             }
 
             val repo = AppPreferencesRepository(dataStore)
@@ -110,6 +118,7 @@ class AppPreferencesRepositoryTest {
 
             assertEquals(ThemeMode.SYSTEM, prefs.themeMode)
             assertEquals(AppHapticMode.ENABLED, prefs.hapticMode)
+            assertEquals(PrivilegePreference.AUTO, prefs.privilegePreference)
 
             scope.coroutineContext.job.cancelAndJoin()
         }
@@ -134,6 +143,22 @@ class AppPreferencesRepositoryTest {
             assertEquals(ThemeMode.SYSTEM, prefs.themeMode)
             assertTrue(prefs.hapticsEnabled)
             assertEquals(AppHapticMode.ENABLED, prefs.hapticMode)
+
+            scope.coroutineContext.job.cancelAndJoin()
+        }
+
+    @Test
+    fun latestPreferencesUpdatesSynchronouslyWithoutCollectingFlow() =
+        runBlocking {
+            val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+            val file = File(tempFolder.root, "latest_sync.preferences_pb")
+            val dataStore = PreferenceDataStoreFactory.createWithPath(scope = scope) { file.toOkioPath() }
+            val repo = AppPreferencesRepository(dataStore)
+
+            repo.setPrivilegePreference(PrivilegePreference.ROOT)
+
+            assertEquals(PrivilegePreference.ROOT, repo.latestPreferences.privilegePreference)
+            assertTrue(repo.latestPreferences.pitchBlackTheme)
 
             scope.coroutineContext.job.cancelAndJoin()
         }

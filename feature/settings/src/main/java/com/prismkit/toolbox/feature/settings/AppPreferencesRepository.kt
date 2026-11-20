@@ -9,11 +9,13 @@ import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.prismkit.toolbox.model.PrivilegePreference
 import com.prismkit.toolbox.utils.AppHapticMode
 import java.io.IOException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 
 enum class ThemeMode {
     SYSTEM,
@@ -29,6 +31,8 @@ data class AppPreferences(
     val hapticsEnabled: Boolean = true,
     val hapticMode: AppHapticMode = AppHapticMode.ENABLED,
     val languageTag: String = "",
+    val privilegePreference: PrivilegePreference = PrivilegePreference.AUTO,
+    val rootFallbackEnabled: Boolean = false,
 ) {
     companion object {
         const val DEFAULT_ACCENT_SEED: Int = 0xFF6750A4.toInt()
@@ -49,11 +53,15 @@ private val Context.prismKitPreferencesDataStore: DataStore<Preferences> by pref
 )
 
 /**
- * DataStore-backed persistence for appearance, haptic feedback and locale preferences.
+ * DataStore-backed persistence for appearance, privilege, haptic feedback and locale preferences.
  */
 class AppPreferencesRepository(
     private val dataStore: DataStore<Preferences>,
 ) {
+    @Volatile
+    var latestPreferences: AppPreferences = AppPreferences()
+        private set
+
     val preferencesFlow: Flow<AppPreferences> =
         dataStore.data
             .catch { exception ->
@@ -62,44 +70,43 @@ class AppPreferencesRepository(
                 } else {
                     throw exception
                 }
-            }.map { prefs ->
-                AppPreferences(
-                    themeMode = parseEnum(prefs[KEY_THEME_MODE], ThemeMode.SYSTEM),
-                    pitchBlackTheme = prefs[KEY_PITCH_BLACK] ?: true,
-                    dynamicColor = prefs[KEY_DYNAMIC_COLOR] ?: true,
-                    accentSeed = prefs[KEY_ACCENT_SEED] ?: AppPreferences.DEFAULT_ACCENT_SEED,
-                    hapticsEnabled = prefs[KEY_HAPTICS_ENABLED] ?: true,
-                    hapticMode = parseHapticMode(prefs[KEY_HAPTIC_MODE]),
-                    languageTag = prefs[KEY_LANGUAGE_TAG] ?: "",
-                )
-            }
+            }.map(::mapPreferences)
+            .onEach { latestPreferences = it }
 
     suspend fun setThemeMode(mode: ThemeMode) {
-        dataStore.edit { it[KEY_THEME_MODE] = mode.name }
+        editAndSync { it[KEY_THEME_MODE] = mode.name }
     }
 
     suspend fun setPitchBlackTheme(enabled: Boolean) {
-        dataStore.edit { it[KEY_PITCH_BLACK] = enabled }
+        editAndSync { it[KEY_PITCH_BLACK] = enabled }
     }
 
     suspend fun setDynamicColor(enabled: Boolean) {
-        dataStore.edit { it[KEY_DYNAMIC_COLOR] = enabled }
+        editAndSync { it[KEY_DYNAMIC_COLOR] = enabled }
     }
 
     suspend fun setAccentSeed(seedArgb: Int) {
-        dataStore.edit { it[KEY_ACCENT_SEED] = seedArgb }
+        editAndSync { it[KEY_ACCENT_SEED] = seedArgb }
     }
 
     suspend fun setHapticsEnabled(enabled: Boolean) {
-        dataStore.edit { it[KEY_HAPTICS_ENABLED] = enabled }
+        editAndSync { it[KEY_HAPTICS_ENABLED] = enabled }
     }
 
     suspend fun setHapticMode(mode: AppHapticMode) {
-        dataStore.edit { it[KEY_HAPTIC_MODE] = mode.name }
+        editAndSync { it[KEY_HAPTIC_MODE] = mode.name }
     }
 
     suspend fun setLanguageTag(tag: String) {
-        dataStore.edit { it[KEY_LANGUAGE_TAG] = tag }
+        editAndSync { it[KEY_LANGUAGE_TAG] = tag }
+    }
+
+    suspend fun setPrivilegePreference(preference: PrivilegePreference) {
+        editAndSync { it[KEY_PRIVILEGE_PREFERENCE] = preference.name }
+    }
+
+    suspend fun setRootFallbackEnabled(enabled: Boolean) {
+        editAndSync { it[KEY_ROOT_FALLBACK_ENABLED] = enabled }
     }
 
     suspend fun updatePreferences(
@@ -110,8 +117,10 @@ class AppPreferencesRepository(
         hapticsEnabled: Boolean? = null,
         hapticMode: AppHapticMode? = null,
         languageTag: String? = null,
+        privilegePreference: PrivilegePreference? = null,
+        rootFallbackEnabled: Boolean? = null,
     ) {
-        dataStore.edit { prefs ->
+        editAndSync { prefs ->
             themeMode?.let { prefs[KEY_THEME_MODE] = it.name }
             pitchBlackTheme?.let { prefs[KEY_PITCH_BLACK] = it }
             dynamicColor?.let { prefs[KEY_DYNAMIC_COLOR] = it }
@@ -119,8 +128,30 @@ class AppPreferencesRepository(
             hapticsEnabled?.let { prefs[KEY_HAPTICS_ENABLED] = it }
             hapticMode?.let { prefs[KEY_HAPTIC_MODE] = it.name }
             languageTag?.let { prefs[KEY_LANGUAGE_TAG] = it }
+            privilegePreference?.let { prefs[KEY_PRIVILEGE_PREFERENCE] = it.name }
+            rootFallbackEnabled?.let { prefs[KEY_ROOT_FALLBACK_ENABLED] = it }
         }
     }
+
+    private suspend fun editAndSync(
+        transform: (androidx.datastore.preferences.core.MutablePreferences) -> Unit,
+    ) {
+        val updated = dataStore.edit(transform)
+        latestPreferences = mapPreferences(updated)
+    }
+
+    private fun mapPreferences(prefs: Preferences): AppPreferences =
+        AppPreferences(
+            themeMode = parseEnum(prefs[KEY_THEME_MODE], ThemeMode.SYSTEM),
+            pitchBlackTheme = prefs[KEY_PITCH_BLACK] ?: true,
+            dynamicColor = prefs[KEY_DYNAMIC_COLOR] ?: true,
+            accentSeed = prefs[KEY_ACCENT_SEED] ?: AppPreferences.DEFAULT_ACCENT_SEED,
+            hapticsEnabled = prefs[KEY_HAPTICS_ENABLED] ?: true,
+            hapticMode = parseHapticMode(prefs[KEY_HAPTIC_MODE]),
+            languageTag = prefs[KEY_LANGUAGE_TAG] ?: "",
+            privilegePreference = parseEnum(prefs[KEY_PRIVILEGE_PREFERENCE], PrivilegePreference.AUTO),
+            rootFallbackEnabled = prefs[KEY_ROOT_FALLBACK_ENABLED] ?: false,
+        )
 
     private inline fun <reified T : Enum<T>> parseEnum(
         raw: String?,
@@ -143,6 +174,8 @@ class AppPreferencesRepository(
         internal val KEY_HAPTICS_ENABLED = booleanPreferencesKey("haptics_enabled")
         internal val KEY_HAPTIC_MODE = stringPreferencesKey("haptic_mode")
         internal val KEY_LANGUAGE_TAG = stringPreferencesKey("language_tag")
+        internal val KEY_PRIVILEGE_PREFERENCE = stringPreferencesKey("privilege_preference")
+        internal val KEY_ROOT_FALLBACK_ENABLED = booleanPreferencesKey("root_fallback_enabled")
 
         fun create(context: Context): AppPreferencesRepository =
             AppPreferencesRepository(context.applicationContext.prismKitPreferencesDataStore)

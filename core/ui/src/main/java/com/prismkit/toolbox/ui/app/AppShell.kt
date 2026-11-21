@@ -18,7 +18,6 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -98,7 +97,10 @@ fun EssentialsAppShell(
 
     val contentPadding = PaddingValues(top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding())
 
-    Scaffold(modifier = modifier, containerColor = MaterialTheme.colorScheme.surfaceContainer) { _ ->
+    Surface(
+        modifier = modifier.fillMaxSize(),
+        color = MaterialTheme.colorScheme.surfaceContainer,
+    ) {
         Box(Modifier.fillMaxSize()) {
             HorizontalPager(
                 state = pagerState,

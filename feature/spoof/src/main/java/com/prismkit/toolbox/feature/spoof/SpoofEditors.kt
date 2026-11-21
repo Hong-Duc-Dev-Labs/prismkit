@@ -48,7 +48,7 @@ import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -94,7 +94,7 @@ internal fun AppSpoofEditorDialog(
     onDelete: (() -> Unit)?,
     onDismiss: () -> Unit,
 ) {
-    val context = LocalContext.current
+    val resources = LocalResources.current
     var activeTab by rememberSaveable { mutableStateOf(SpoofEditTab.KEY_VALUE) }
     var enabled by rememberSaveable { mutableStateOf(initialProfile.enabled) }
     var presetName by rememberSaveable { mutableStateOf(initialProfile.presetName) }
@@ -151,28 +151,28 @@ internal fun AppSpoofEditorDialog(
             for (row in rows) {
                 if (row.key.isBlank() && row.value.isBlank()) continue
                 if (row.key.isBlank()) {
-                    throw IllegalArgumentException(context.getString(R.string.spoof_editor_blank_key_error))
+                    throw IllegalArgumentException(resources.getString(R.string.spoof_editor_blank_key_error))
                 }
                 val validKey =
                     SpoofPropKeyValidator.validateKey(row.key).getOrElse {
                         throw IllegalArgumentException(
-                            context.getString(R.string.spoof_editor_invalid_key_error, row.key.trim()),
+                            resources.getString(R.string.spoof_editor_invalid_key_error, row.key.trim()),
                         )
                     }
                 if (validKey in map) {
                     throw IllegalArgumentException(
-                        context.getString(R.string.spoof_editor_duplicate_key_error, validKey),
+                        resources.getString(R.string.spoof_editor_duplicate_key_error, validKey),
                     )
                 }
                 if (!SpoofValidation.isValidPropValue(row.value)) {
                     throw IllegalArgumentException(
-                        context.getString(R.string.spoof_editor_invalid_value_error, validKey),
+                        resources.getString(R.string.spoof_editor_invalid_value_error, validKey),
                     )
                 }
                 map[validKey] = row.value
             }
             if (requireNonEmpty && map.isEmpty()) {
-                throw IllegalArgumentException(context.getString(R.string.spoof_editor_empty_error))
+                throw IllegalArgumentException(resources.getString(R.string.spoof_editor_empty_error))
             }
             map
         }
@@ -195,7 +195,7 @@ internal fun AppSpoofEditorDialog(
                     collectRowMap(requireNonEmpty = true)
                 } else {
                     SpoofPropKeyValidator.parsePropsJson(rawJson).mapCatching { parsed ->
-                        require(parsed.isNotEmpty()) { context.getString(R.string.spoof_editor_empty_error) }
+                        require(parsed.isNotEmpty()) { resources.getString(R.string.spoof_editor_empty_error) }
                         parsed
                     }
                 }
@@ -210,7 +210,7 @@ internal fun AppSpoofEditorDialog(
                     )
                 },
                 onFailure = { err ->
-                    errorMessage = err.message ?: context.getString(R.string.spoof_editor_invalid_json_error)
+                    errorMessage = err.message ?: resources.getString(R.string.spoof_editor_invalid_json_error)
                 },
             )
         },
@@ -293,7 +293,7 @@ internal fun AppSpoofEditorDialog(
                                 activeTab = next
                             },
                             onFailure = { err ->
-                                errorMessage = err.message ?: context.getString(R.string.spoof_editor_invalid_json_error)
+                                errorMessage = err.message ?: resources.getString(R.string.spoof_editor_invalid_json_error)
                             },
                         )
                     }

@@ -2,8 +2,80 @@
 <resources>
     <string name="overlay_title">FPS &amp; CPU Overlay</string>
     <string name="overlay_caption">Floating Root / Shizuku telemetry</string>
-    <string name="overlay_group_status">Module Status</string>
-    <string name="overlay_placeholder_title">Live Telemetry Pill</string>
-    <string name="overlay_placeholder_desc">SurfaceFlinger frame latency FPS, CPU usage/frequency &amp; thermal sensors arrive in Phase 6.</string>
-    <string name="overlay_placeholder_badge">Phase 6</string>
+
+    <string name="overlay_group_permission">Overlay Permission</string>
+    <string name="overlay_perm_title">Display Over Other Apps</string>
+    <string name="overlay_perm_desc">Required to render the floating telemetry pill across apps.</string>
+    <string name="overlay_perm_dep_pill">Floating FPS, CPU &amp; Thermal Pill</string>
+    <string name="overlay_perm_dep_drag">Edge-snap dragging &amp; quick tap toggle</string>
+    <string name="overlay_perm_action_open_settings">Open Settings</string>
+    <string name="overlay_perm_action_grant_root">Grant via Root</string>
+    <string name="overlay_perm_action_grant_shizuku">Grant via Shizuku</string>
+
+    <string name="overlay_group_preview">Live Preview</string>
+    <string name="overlay_preview_live_hint">Reflecting live telemetry • Tap preview to test compact mode</string>
+    <string name="overlay_preview_sample_hint">Sample preview • Tap pill to toggle compact layout</string>
+
+    <string name="overlay_group_control">Overlay Control</string>
+    <string name="overlay_master_title">Show Floating Overlay</string>
+    <string name="overlay_master_desc_running">Active • Tap pill for compact FPS, long-press to hide</string>
+    <string name="overlay_master_desc_hidden">Service running with pill hidden</string>
+    <string name="overlay_master_desc_stopped">Stopped • Uses active Root or Shizuku session</string>
+    <string name="overlay_master_desc_permission">Grant Display Over Other Apps permission first</string>
+    <string name="overlay_visibility_show_title">Show Pill</string>
+    <string name="overlay_visibility_hide_title">Hide Pill Temporarily</string>
+    <string name="overlay_visibility_desc">Toggle pill visibility without stopping telemetry service</string>
+    <string name="overlay_backend_title">Metrics Backend</string>
+    <string name="overlay_backend_desc_healthy">All enabled sensors active</string>
+    <string name="overlay_backend_standard_hint">Standard mode: FPS &amp; thermal sensors require Root or Shizuku</string>
+
+    <string name="overlay_group_metrics">Visible Metrics</string>
+    <string name="overlay_metric_fps_title">Frame Rate (FPS)</string>
+    <string name="overlay_metric_fps_desc">SurfaceFlinger frame latency sampling</string>
+    <string name="overlay_metric_cpu_usage_title">CPU Usage (%)</string>
+    <string name="overlay_metric_cpu_usage_desc">Aggregate load delta from /proc/stat</string>
+    <string name="overlay_metric_cpu_freq_title">CPU Frequency (MHz)</string>
+    <string name="overlay_metric_cpu_freq_desc">Peak active cluster clock speed</string>
+    <string name="overlay_metric_temp_title">Temperature (°C)</string>
+    <string name="overlay_metric_temp_desc">SoC thermal zones or ThermalService fallback</string>
+
+    <string name="overlay_group_appearance">Appearance &amp; Refresh</string>
+    <string name="overlay_slider_interval">Refresh Interval</string>
+    <string name="overlay_slider_opacity">Background Opacity</string>
+    <string name="overlay_slider_scale">Pill Scale</string>
+    <string name="overlay_reset_appearance_title">Reset Appearance &amp; Position</string>
+    <string name="overlay_reset_appearance_desc">Restore default 500 ms interval, opacity, scale, and corner</string>
+
+    <string name="overlay_pill_fps">FPS</string>
+    <string name="overlay_pill_cpu">CPU</string>
+    <string name="overlay_pill_mhz">MHz</string>
+    <string name="overlay_pill_temp">TEMP</string>
+    <string name="overlay_pill_warning_cd">Partial sensor access warning</string>
+    <string name="overlay_tag_root">ROOT</string>
+    <string name="overlay_tag_shizuku">SHZ</string>
+    <string name="overlay_tag_standard">STD</string>
+
+    <string name="overlay_notif_channel_name">FPS &amp; CPU Overlay</string>
+    <string name="overlay_notif_channel_desc">Persistent control notification while floating monitor runs</string>
+    <string name="overlay_notif_body_active">Monitoring live performance • Long-press pill to hide</string>
+    <string name="overlay_notif_body_hidden">Overlay pill is hidden • Tap Show to restore</string>
+    <string name="overlay_notif_action_hide">Hide</string>
+    <string name="overlay_notif_action_show">Show</string>
+    <string name="overlay_notif_action_stop">Stop</string>
+
+    <string name="overlay_warn_sf_unavailable">FPS unavailable</string>
+    <string name="overlay_warn_thermal_denied">Thermal restricted</string>
+    <string name="overlay_warn_cpufreq_denied">CPU freq restricted</string>
+    <string name="overlay_warn_procstat_denied">/proc/stat restricted</string>
+    <string name="overlay_warn_privilege_required">Root or Shizuku needed for FPS/temp</string>
+    <string name="overlay_warn_backend_error">Collector unavailable</string>
+    <string name="overlay_error_permission_missing">Display over other apps permission is required</string>
+
+    <string name="overlay_feedback_started">Floating overlay started</string>
+    <string name="overlay_feedback_stopped">Floating overlay stopped</string>
+    <string name="overlay_feedback_permission_required">Please grant overlay permission first</string>
+    <string name="overlay_feedback_granted">Overlay permission granted</string>
+    <string name="overlay_feedback_action_failed">Action failed</string>
+    <string name="overlay_feedback_appearance_reset">Appearance reset to defaults</string>
+    <string name="overlay_intent_unavailable">Unable to open system settings screen</string>
 </resources>

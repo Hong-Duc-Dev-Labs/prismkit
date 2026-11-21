@@ -1,9 +1,81 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="overlay_title">Lớp phủ FPS &amp; CPU</string>
-    <string name="overlay_caption">Hiển thị nổi thời gian thực qua Root / Shizuku</string>
-    <string name="overlay_group_status">Trạng thái mô-đun</string>
-    <string name="overlay_placeholder_title">Viên thuốc đo hiệu năng trực tiếp</string>
-    <string name="overlay_placeholder_desc">Theo dõi FPS SurfaceFlinger, % và xung nhịp CPU &amp; nhiệt độ cảm biến sẽ có ở Giai đoạn 6.</string>
-    <string name="overlay_placeholder_badge">GĐ 6</string>
+    <string name="overlay_caption">Đo hiệu năng nổi qua Root / Shizuku</string>
+
+    <string name="overlay_group_permission">Quyền lớp phủ</string>
+    <string name="overlay_perm_title">Hiển thị trên ứng dụng khác</string>
+    <string name="overlay_perm_desc">Cần thiết để hiển thị viên thuốc thông số nổi trên các ứng dụng.</string>
+    <string name="overlay_perm_dep_pill">Viên thuốc nổi đo FPS, CPU &amp; Nhiệt độ</string>
+    <string name="overlay_perm_dep_drag">Kéo hít cạnh màn hình &amp; chạm để thu gọn</string>
+    <string name="overlay_perm_action_open_settings">Mở Cài đặt</string>
+    <string name="overlay_perm_action_grant_root">Cấp qua Root</string>
+    <string name="overlay_perm_action_grant_shizuku">Cấp qua Shizuku</string>
+
+    <string name="overlay_group_preview">Xem trước trực tiếp</string>
+    <string name="overlay_preview_live_hint">Đang hiển thị thông số thực • Chạm để thử chế độ gọn</string>
+    <string name="overlay_preview_sample_hint">Mẫu xem trước • Chạm vào viên thuốc để đổi chế độ gọn</string>
+
+    <string name="overlay_group_control">Điều khiển lớp phủ</string>
+    <string name="overlay_master_title">Hiện lớp phủ nổi</string>
+    <string name="overlay_master_desc_running">Đang chạy • Chạm để thu gọn FPS, nhấn giữ để ẩn</string>
+    <string name="overlay_master_desc_hidden">Dịch vụ đang chạy nhưng viên thuốc đang ẩn</string>
+    <string name="overlay_master_desc_stopped">Đã tắt • Sử dụng phiên Root hoặc Shizuku hiện tại</string>
+    <string name="overlay_master_desc_permission">Vui lòng cấp quyền hiển thị trên ứng dụng khác trước</string>
+    <string name="overlay_visibility_show_title">Hiện viên thuốc</string>
+    <string name="overlay_visibility_hide_title">Ẩn tạm viên thuốc</string>
+    <string name="overlay_visibility_desc">Ẩn/hiện lớp phủ mà không dừng dịch vụ đo</string>
+    <string name="overlay_backend_title">Nguồn thu thập thông số</string>
+    <string name="overlay_backend_desc_healthy">Tất cả cảm biến đã bật đều hoạt động</string>
+    <string name="overlay_backend_standard_hint">Chế độ Thường: cần Root hoặc Shizuku để đọc FPS &amp; nhiệt độ</string>
+
+    <string name="overlay_group_metrics">Thông số hiển thị</string>
+    <string name="overlay_metric_fps_title">Tốc độ khung hình (FPS)</string>
+    <string name="overlay_metric_fps_desc">Đo độ trễ khung hình qua SurfaceFlinger</string>
+    <string name="overlay_metric_cpu_usage_title">Mức dùng CPU (%)</string>
+    <string name="overlay_metric_cpu_usage_desc">Tính chênh lệch tải tổng hợp từ /proc/stat</string>
+    <string name="overlay_metric_cpu_freq_title">Xung nhịp CPU (MHz)</string>
+    <string name="overlay_metric_cpu_freq_desc">Xung nhịp cao nhất đang hoạt động</string>
+    <string name="overlay_metric_temp_title">Nhiệt độ (°C)</string>
+    <string name="overlay_metric_temp_desc">Vùng nhiệt SoC hoặc ThermalService dự phòng</string>
+
+    <string name="overlay_group_appearance">Giao diện &amp; Tần suất</string>
+    <string name="overlay_slider_interval">Chu kỳ làm mới</string>
+    <string name="overlay_slider_opacity">Độ mờ nền</string>
+    <string name="overlay_slider_scale">Tỉ lệ kích thước</string>
+    <string name="overlay_reset_appearance_title">Đặt lại giao diện &amp; vị trí</string>
+    <string name="overlay_reset_appearance_desc">Khôi phục chu kỳ 500 ms, độ mờ, tỉ lệ và góc mặc định</string>
+
+    <string name="overlay_pill_fps">FPS</string>
+    <string name="overlay_pill_cpu">CPU</string>
+    <string name="overlay_pill_mhz">MHz</string>
+    <string name="overlay_pill_temp">NHIỆT</string>
+    <string name="overlay_pill_warning_cd">Cảnh báo quyền đọc cảm biến hạn chế</string>
+    <string name="overlay_tag_root">ROOT</string>
+    <string name="overlay_tag_shizuku">SHZ</string>
+    <string name="overlay_tag_standard">STD</string>
+
+    <string name="overlay_notif_channel_name">Lớp phủ FPS &amp; CPU</string>
+    <string name="overlay_notif_channel_desc">Thông báo điều khiển liên tục khi lớp phủ đang chạy</string>
+    <string name="overlay_notif_body_active">Đang theo dõi hiệu năng • Nhấn giữ viên thuốc để ẩn</string>
+    <string name="overlay_notif_body_hidden">Viên thuốc đang ẩn • Chạm Hiện để mở lại</string>
+    <string name="overlay_notif_action_hide">Ẩn</string>
+    <string name="overlay_notif_action_show">Hiện</string>
+    <string name="overlay_notif_action_stop">Dừng</string>
+
+    <string name="overlay_warn_sf_unavailable">Không đọc được FPS</string>
+    <string name="overlay_warn_thermal_denied">Hạn chế nhiệt độ</string>
+    <string name="overlay_warn_cpufreq_denied">Hạn chế xung CPU</string>
+    <string name="overlay_warn_procstat_denied">Hạn chế /proc/stat</string>
+    <string name="overlay_warn_privilege_required">Cần Root hoặc Shizuku cho FPS/nhiệt độ</string>
+    <string name="overlay_warn_backend_error">Không thể khởi chạy bộ thu thập</string>
+    <string name="overlay_error_permission_missing">Cần quyền hiển thị trên ứng dụng khác</string>
+
+    <string name="overlay_feedback_started">Đã bật lớp phủ nổi</string>
+    <string name="overlay_feedback_stopped">Đã tắt lớp phủ nổi</string>
+    <string name="overlay_feedback_permission_required">Vui lòng cấp quyền lớp phủ trước</string>
+    <string name="overlay_feedback_granted">Đã cấp quyền lớp phủ</string>
+    <string name="overlay_feedback_action_failed">Thao tác thất bại</string>
+    <string name="overlay_feedback_appearance_reset">Đã đặt lại giao diện mặc định</string>
+    <string name="overlay_intent_unavailable">Không thể mở màn hình cài đặt hệ thống</string>
 </resources>

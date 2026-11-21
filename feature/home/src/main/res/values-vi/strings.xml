@@ -37,13 +37,22 @@
     <string name="home_dev_adb_value">Dev: %1$s • ADB: %2$s</string>
 
     <string name="home_backend_title">Integrity &amp; Mô-đun nền tảng</string>
-    <string name="home_backend_placeholder_desc">Cầu nối TrickyStore &amp; PIF sẽ có ở GĐ 3; mô-đun YukiHook Xposed ở GĐ 4.</string>
+    <string name="home_backend_placeholder_desc">Cấp quyền Root trong Cài đặt để kiểm tra mô-đun TrickyStore &amp; PIF.</string>
     <string name="home_backend_live_desc">TrickyStore: %1$s • PIF: %2$s • Đích: %3$d</string>
     <string name="home_backend_update_suffix"> • Có bản cập nhật từ xa %1$s</string>
     <string name="home_backend_badge_ready">Sẵn sàng</string>
     <string name="home_backend_badge_update">Cập nhật</string>
     <string name="home_backend_badge_missing">Chưa phát hiện</string>
     <string name="home_backend_badge_root_needed">Cần Root</string>
+
+    <string name="home_xposed_title">Mô-đun Xposed Hook</string>
+    <string name="home_xposed_badge_active">Xposed Hook Hoạt động</string>
+    <string name="home_xposed_badge_inactive">Chưa kích hoạt</string>
+    <string name="home_xposed_storage_world">World-readable</string>
+    <string name="home_xposed_storage_draft">Bản nháp riêng</string>
+    <string name="home_xposed_storage_secure">Settings.Secure</string>
+    <string name="home_xposed_desc_active">Framework: %1$s • Cấu hình: %2$s</string>
+    <string name="home_xposed_desc_inactive">LSPosed chưa bật — lưu tạm vào %1$s</string>
 
     <string name="home_refresh_title">Làm mới chẩn đoán</string>
     <string name="home_refresh_desc">Kiểm tra lại đặc quyền, SELinux và chứng thực Keystore2 cục bộ</string>

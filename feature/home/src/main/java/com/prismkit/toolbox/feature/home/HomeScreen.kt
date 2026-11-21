@@ -23,6 +23,7 @@ import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Security
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -45,6 +46,7 @@ import com.prismkit.toolbox.model.AttestationSecurityLevel
 import com.prismkit.toolbox.model.PrivilegeMode
 import com.prismkit.toolbox.model.RebootTarget
 import com.prismkit.toolbox.model.SelinuxMode
+import com.prismkit.toolbox.model.SpoofStorageMode
 import com.prismkit.toolbox.model.VerifiedBootState
 import com.prismkit.toolbox.ui.components.DeviceHeroCard
 import com.prismkit.toolbox.ui.components.PullTitleHeader
@@ -63,6 +65,7 @@ fun HomeScreen(
     onCopySpec: ((label: String, value: String) -> Unit)? = null,
     onOpenTools: (() -> Unit)? = null,
     onOpenIntegrity: (() -> Unit)? = null,
+    onOpenSpoof: (() -> Unit)? = null,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -155,6 +158,7 @@ fun HomeScreen(
                 privilegeBadge = privilegeBadge,
                 onCopySpec = onCopySpec,
                 onOpenIntegrity = onOpenIntegrity,
+                onOpenSpoof = onOpenSpoof,
             )
         }
 
@@ -219,6 +223,7 @@ private fun DiagnosticsCard(
     privilegeBadge: String,
     onCopySpec: ((label: String, value: String) -> Unit)?,
     onOpenIntegrity: (() -> Unit)?,
+    onOpenSpoof: (() -> Unit)?,
 ) {
     val attestation = uiState.attestation
     val diagnostics = uiState.diagnostics
@@ -347,6 +352,36 @@ private fun DiagnosticsCard(
             icon = Icons.Rounded.Extension,
             showChevron = onOpenIntegrity != null,
             onClick = onOpenIntegrity,
+        )
+
+        val spoofHealth = uiState.spoofHealth
+        val xposedBadge =
+            when {
+                uiState.isLoading && spoofHealth == null -> stringResource(R.string.home_status_scanning)
+                spoofHealth?.hookActive == true -> stringResource(R.string.home_xposed_badge_active)
+                else -> stringResource(R.string.home_xposed_badge_inactive)
+            }
+        val xposedStorageLabel =
+            when (spoofHealth?.storageMode) {
+                SpoofStorageMode.WORLD_READABLE -> stringResource(R.string.home_xposed_storage_world)
+                SpoofStorageMode.SETTINGS_SECURE -> stringResource(R.string.home_xposed_storage_secure)
+                else -> stringResource(R.string.home_xposed_storage_draft)
+            }
+        val xposedDesc =
+            if (spoofHealth?.hookActive == true) {
+                val fwLabel = spoofHealth.frameworkName ?: "LSPosed"
+                stringResource(R.string.home_xposed_desc_active, fwLabel, xposedStorageLabel)
+            } else {
+                stringResource(R.string.home_xposed_desc_inactive, xposedStorageLabel)
+            }
+
+        SettingsItem(
+            title = stringResource(R.string.home_xposed_title),
+            description = xposedDesc,
+            valueText = xposedBadge,
+            icon = Icons.Rounded.Tune,
+            showChevron = onOpenSpoof != null,
+            onClick = onOpenSpoof,
         )
     }
 }

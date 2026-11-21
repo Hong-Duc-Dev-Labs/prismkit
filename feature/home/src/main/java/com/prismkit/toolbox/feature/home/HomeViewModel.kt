@@ -9,6 +9,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.prismkit.toolbox.backend.IntegrityBackend
 import com.prismkit.toolbox.backend.RemoteDataSyncService
+import com.prismkit.toolbox.backend.SpoofBackend
 import com.prismkit.toolbox.model.AttestationReport
 import com.prismkit.toolbox.model.BackendHealth
 import com.prismkit.toolbox.model.KeyboxSummary
@@ -16,6 +17,7 @@ import com.prismkit.toolbox.model.PrivilegeMode
 import com.prismkit.toolbox.model.PrivilegeStatus
 import com.prismkit.toolbox.model.RebootTarget
 import com.prismkit.toolbox.model.RemoteSyncStatus
+import com.prismkit.toolbox.model.SpoofBackendHealth
 import com.prismkit.toolbox.model.SystemDiagnostics
 import com.prismkit.toolbox.privilege.PrivilegeManager
 import java.io.File
@@ -52,6 +54,7 @@ data class HomeUiState(
     val diagnostics: SystemDiagnostics? = null,
     val attestation: AttestationReport? = null,
     val backendHealth: BackendHealth? = null,
+    val spoofHealth: SpoofBackendHealth? = null,
     val keyboxSummary: KeyboxSummary? = null,
     val targetCount: Int = 0,
     val remoteSyncStatus: RemoteSyncStatus = RemoteSyncStatus(),
@@ -66,6 +69,7 @@ class HomeViewModel(
     private val privilegeManager: PrivilegeManager,
     private val integrityBackend: IntegrityBackend? = null,
     private val remoteSyncService: RemoteDataSyncService? = null,
+    private val spoofBackend: SpoofBackend? = null,
     private val attestationInspector: KeystoreAttestationInspector = KeystoreAttestationInspector(),
     private val diagnosticsCollector: SystemDiagnosticsCollector =
         SystemDiagnosticsCollector(appContext, privilegeManager),
@@ -107,12 +111,7 @@ class HomeViewModel(
                             val refreshedDiagnostics = diagnosticsCollector.collect(status)
                             val refreshedBackend = collectBackendSnapshot()
                             _uiState.update {
-                                it.copy(
-                                    diagnostics = refreshedDiagnostics,
-                                    backendHealth = refreshedBackend.health,
-                                    keyboxSummary = refreshedBackend.keyboxSummary,
-                                    targetCount = refreshedBackend.targetCount,
-                                )
+                                it.withBackendSnapshot(refreshedBackend).copy(diagnostics = refreshedDiagnostics)
                             }
                         } catch (e: CancellationException) {
                             throw e
@@ -143,13 +142,10 @@ class HomeViewModel(
                                 Triple(diagDeferred.await(), attestDeferred.await(), backendDeferred.await())
                             }
                         _uiState.update {
-                            it.copy(
+                            it.withBackendSnapshot(backendSnapshot).copy(
                                 privilegeStatus = status,
                                 diagnostics = diagnostics,
                                 attestation = attestation,
-                                backendHealth = backendSnapshot.health,
-                                keyboxSummary = backendSnapshot.keyboxSummary,
-                                targetCount = backendSnapshot.targetCount,
                             )
                         }
                     }
@@ -165,20 +161,32 @@ class HomeViewModel(
 
     private data class BackendSnapshot(
         val health: BackendHealth?,
+        val spoofHealth: SpoofBackendHealth?,
         val keyboxSummary: KeyboxSummary?,
         val targetCount: Int,
     )
 
+    private fun HomeUiState.withBackendSnapshot(snapshot: BackendSnapshot): HomeUiState =
+        copy(
+            backendHealth = snapshot.health,
+            spoofHealth = snapshot.spoofHealth,
+            keyboxSummary = snapshot.keyboxSummary,
+            targetCount = snapshot.targetCount,
+        )
+
+    private suspend inline fun <T> probeSafely(crossinline probe: suspend () -> T): T? =
+        try {
+            probe()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Throwable) {
+            null
+        }
+
     private suspend fun collectBackendSnapshot(): BackendSnapshot {
-        val backend = integrityBackend ?: return BackendSnapshot(null, null, 0)
-        val health =
-            try {
-                backend.probeHealth()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Throwable) {
-                null
-            }
+        val spoofHealth = spoofBackend?.let { backend -> probeSafely { backend.probeHealth() } }
+        val backend = integrityBackend ?: return BackendSnapshot(null, spoofHealth, null, 0)
+        val health = probeSafely { backend.probeHealth() }
         val keyboxSummary =
             if (health?.writable == true) {
                 backend.readKeyboxSummary().getOrNull()
@@ -193,6 +201,7 @@ class HomeViewModel(
             }
         return BackendSnapshot(
             health = health,
+            spoofHealth = spoofHealth,
             keyboxSummary = keyboxSummary,
             targetCount = targetCount,
         )
@@ -338,6 +347,7 @@ class HomeViewModelFactory(
     private val privilegeManager: PrivilegeManager,
     private val integrityBackend: IntegrityBackend? = null,
     private val remoteSyncService: RemoteDataSyncService? = null,
+    private val spoofBackend: SpoofBackend? = null,
 ) : ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
@@ -347,6 +357,7 @@ class HomeViewModelFactory(
                 privilegeManager = privilegeManager,
                 integrityBackend = integrityBackend,
                 remoteSyncService = remoteSyncService,
+                spoofBackend = spoofBackend,
             ) as T
         }
         throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")

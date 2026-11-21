@@ -224,7 +224,7 @@ fun FeatureCard(
                     if (showToggle) {
                         Box {
                             Switch(
-                                checked = if (isToggleEnabled) isEnabled else false,
+                                checked = isEnabled,
                                 onCheckedChange = { checked ->
                                     if (isToggleEnabled) {
                                         HapticUtil.performVirtualKeyHaptic(view)

@@ -2,8 +2,92 @@
 <resources>
     <string name="payload_title">OTA Payload Dumper</string>
     <string name="payload_caption">Local ZIP &amp; HTTP Range extraction</string>
-    <string name="payload_group_status">Module Status</string>
-    <string name="payload_placeholder_title">Payload Partition Extractor</string>
-    <string name="payload_placeholder_desc">Streaming local OTA ZIP and remote HTTP Range dumps with ZSTD/XZ/BZ2 arrive in Phase 5.</string>
-    <string name="payload_placeholder_badge">Phase 5</string>
+    <string name="payload_mode_local">From local</string>
+    <string name="payload_mode_url">From URL</string>
+
+    <string name="payload_group_source">Payload Source</string>
+    <string name="payload_pick_file_title">Choose OTA ZIP or payload.bin</string>
+    <string name="payload_pick_file_empty">Tap to pick a local .zip or payload.bin via SAF</string>
+    <string name="payload_pick_file_selected">%1$s (%2$s)</string>
+    <string name="payload_url_label">Remote OTA ZIP / payload.bin URL</string>
+    <string name="payload_url_hint">https://example.com/ota.zip</string>
+    <string name="payload_action_parse">Parse payload</string>
+    <string name="payload_action_parsing">Parsing…</string>
+    <string name="payload_action_clear_session">Clear session</string>
+
+    <string name="payload_group_options">Extractor Settings</string>
+    <string name="payload_option_save_folder">Save folder</string>
+    <string name="payload_option_save_folder_default">Download/PrismKit/Payloads/</string>
+    <string name="payload_option_user_agent">Custom User-Agent</string>
+
+    <string name="payload_summary_title">OTA Summary</string>
+    <string name="payload_summary_file">File name</string>
+    <string name="payload_summary_size">Payload size</string>
+    <string name="payload_summary_patch">Security patch</string>
+    <string name="payload_summary_patch_unknown">Unknown</string>
+    <string name="payload_summary_partitions">%1$d partitions · block %2$d B</string>
+    <string name="payload_summary_incremental_warning">Incremental OTA (minor v%1$d): delta ops require source images; only full REPLACE/ZERO/ZSTD/XZ/BZ2 partitions can be extracted.</string>
+    <string name="payload_action_extract_selected">Extract selected (%1$d)</string>
+    <string name="payload_action_cancel_dump">Cancel extraction</string>
+    <string name="payload_extracting_banner">Extracting %1$s (%2$d/%3$d) · %4$d%%</string>
+
+    <string name="payload_search_hint">Search partitions (e.g. boot, vendor_boot)</string>
+    <string name="payload_action_select_all">Select all</string>
+    <string name="payload_action_clear_selection">Deselect</string>
+    <string name="payload_partitions_header">Partitions (%1$d)</string>
+    <string name="payload_partition_ops">%1$s · %2$d ops</string>
+    <string name="payload_partition_unsupported_tag">Delta op unsupported</string>
+    <string name="payload_partition_unsafe_tag">Unsafe name</string>
+    <string name="payload_badge_verified">SHA-256 Verified</string>
+    <string name="payload_badge_done">Extracted</string>
+    <string name="payload_badge_failed">Failed</string>
+    <string name="payload_badge_cancelled">Cancelled</string>
+    <string name="payload_badge_queued">Queued</string>
+    <string name="payload_empty_filter_title">No matching partitions</string>
+    <string name="payload_empty_filter_desc">Clear or adjust your partition search query.</string>
+
+    <string name="payload_detail_size">Size</string>
+    <string name="payload_detail_ops">Operations</string>
+    <string name="payload_detail_compression">Compression</string>
+    <string name="payload_detail_expected_sha">Expected SHA-256</string>
+    <string name="payload_detail_actual_sha">Extracted SHA-256</string>
+    <string name="payload_detail_output">Saved to</string>
+    <string name="payload_detail_unavailable">Not available</string>
+    <string name="payload_action_extract_one">Extract .img</string>
+    <string name="payload_action_copy_sha">Copy SHA-256</string>
+    <string name="payload_action_share">Share .img</string>
+    <string name="payload_action_close">Close</string>
+
+    <string name="payload_settings_title">Payload Dumper Settings</string>
+    <string name="payload_settings_ua_label">HTTP User-Agent</string>
+    <string name="payload_settings_ua_placeholder">Custom User-Agent string</string>
+    <string name="payload_settings_ua_reset">Reset User-Agent</string>
+    <string name="payload_settings_folder_title">Output folder</string>
+    <string name="payload_settings_folder_pick">Choose SAF folder</string>
+    <string name="payload_settings_folder_reset">Use Download/PrismKit/Payloads/</string>
+    <string name="payload_action_save">Save</string>
+
+    <string name="payload_feedback_pick_source_first">Select a local file or enter an HTTP(S) URL first</string>
+    <string name="payload_feedback_parse_success">Parsed %1$d partitions</string>
+    <string name="payload_feedback_session_cleared">Session cleared</string>
+    <string name="payload_feedback_cannot_clear_active">Cancel extraction before clearing session</string>
+    <string name="payload_feedback_busy_extracting">Cancel active extraction before parsing another payload</string>
+    <string name="payload_feedback_select_partition_first">Select at least one partition</string>
+    <string name="payload_feedback_dump_started">Started extracting %1$d partition(s)</string>
+    <string name="payload_feedback_dump_cancelled">Extraction cancelled</string>
+    <string name="payload_feedback_settings_saved">Settings updated</string>
+    <string name="payload_feedback_sha_copied">SHA-256 copied to clipboard</string>
+    <string name="payload_feedback_share_unavailable">Could not share extracted image</string>
+    <string name="payload_feedback_error">Error: %1$s</string>
+
+    <string name="payload_notif_channel_name">OTA Payload Extraction</string>
+    <string name="payload_notif_channel_desc">Progress and completion alerts for OTA partition extraction</string>
+    <string name="payload_notif_progress_title">Extracting %1$s (%2$d/%3$d)</string>
+    <string name="payload_notif_progress_preparing">Preparing payload source…</string>
+    <string name="payload_notif_complete_title">Extracted %1$d partition(s)</string>
+    <string name="payload_notif_complete_body">Saved to %1$s</string>
+    <string name="payload_notif_action_cancel">Cancel</string>
+    <string name="payload_notif_action_open_folder">Open folder</string>
+    <string name="payload_notif_action_share">Share .img</string>
+    <string name="payload_share_chooser_title">Share extracted partition image</string>
 </resources>

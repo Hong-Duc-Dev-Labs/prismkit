@@ -5,6 +5,8 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+val zstdJvmNative = configurations.create("zstdJvmNative")
+
 android {
     namespace = "com.prismkit.toolbox.feature.payload"
     compileSdk = 37
@@ -22,6 +24,13 @@ android {
     buildFeatures {
         compose = true
     }
+
+    testOptions {
+        unitTests.all { testTask ->
+            val filtered = testTask.classpath.filter { !it.name.contains("zstd-jni") }
+            testTask.classpath = zstdJvmNative + filtered
+        }
+    }
 }
 
 kotlin {
@@ -38,6 +47,33 @@ kotlin {
 }
 
 dependencies {
+    implementation(project(":core:ota-proto"))
     implementation(project(":core:ui"))
     implementation(project(":core:model"))
+
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.documentfile)
+    implementation(libs.androidx.lifecycle.viewmodel.ktx)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.okhttp)
+    implementation(libs.commons.compress)
+    implementation(libs.xz)
+    implementation(libs.zstd.jni) {
+        artifact {
+            type = "aar"
+        }
+    }
+
+    zstdJvmNative(libs.zstd.jni) {
+        artifact {
+            type = "jar"
+            extension = "jar"
+        }
+    }
+
+    testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.okhttp.mockwebserver)
 }

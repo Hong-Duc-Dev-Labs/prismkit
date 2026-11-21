@@ -2,6 +2,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.android.library)
+    alias(libs.plugins.ksp)
 }
 
 android {
@@ -11,6 +12,7 @@ android {
 
     defaultConfig {
         minSdk = 31
+        consumerProguardFiles("consumer-rules.pro")
     }
 
     compileOptions {
@@ -26,7 +28,23 @@ kotlin {
 }
 
 dependencies {
-    // Isolated LSPosed module boundary: never depend on Compose or :core:ui
+    // Isolated LSPosed module boundary: never depend on Compose, Material3, UI, OkHttp, or libsu
     implementation(project(":core:model"))
+
+    implementation(platform(libs.yukihook.bom))
+    implementation(libs.yukihook.core)
+    implementation(libs.yukihook.runtime.xposed82)
+    implementation(libs.yukihook.extension.kavaref)
+
+    implementation(platform(libs.kavaref.bom))
+    implementation(libs.kavaref.core)
+    implementation(libs.kavaref.android)
+    implementation(libs.kavaref.extension)
+
+    compileOnly(libs.xposed.framework.api)
+
+    ksp(platform(libs.yukihook.bom))
+    ksp(libs.yukihook.compiler)
+
     testImplementation(libs.junit)
 }

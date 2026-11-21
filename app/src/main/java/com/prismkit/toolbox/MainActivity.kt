@@ -3,6 +3,7 @@ package com.prismkit.toolbox
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
 import android.graphics.Color as AndroidColor
 import android.os.Bundle
 import android.widget.Toast
@@ -47,7 +48,10 @@ import com.prismkit.toolbox.feature.integrity.IntegrityFixViewModelFactory
 import com.prismkit.toolbox.feature.integrity.R as IntegrityR
 import com.prismkit.toolbox.feature.integrity.TargetListScreen
 import com.prismkit.toolbox.feature.overlay.OverlayPlaceholderScreen
-import com.prismkit.toolbox.feature.payload.PayloadPlaceholderScreen
+import com.prismkit.toolbox.feature.payload.PayloadDumperScreen
+import com.prismkit.toolbox.feature.payload.PayloadDumperViewModel
+import com.prismkit.toolbox.feature.payload.PayloadDumperViewModelFactory
+import com.prismkit.toolbox.feature.payload.service.PayloadDumpService
 import com.prismkit.toolbox.feature.settings.SettingsScreen
 import com.prismkit.toolbox.feature.settings.SettingsViewModel
 import com.prismkit.toolbox.feature.settings.SettingsViewModelFactory
@@ -78,52 +82,57 @@ private enum class ToolDestination {
 }
 
 class MainActivity : AppCompatActivity() {
+    private val prismKitApp: PrismKitApp
+        get() = application as PrismKitApp
+
     private val settingsViewModel: SettingsViewModel by viewModels {
-        val app = application as PrismKitApp
         SettingsViewModelFactory(
-            repository = app.preferencesRepository,
-            privilegeManager = app.privilegeManager,
-            initialPreferences = app.initialPreferences,
+            repository = prismKitApp.preferencesRepository,
+            privilegeManager = prismKitApp.privilegeManager,
+            initialPreferences = prismKitApp.initialPreferences,
         )
     }
 
     private val homeViewModel: HomeViewModel by viewModels {
-        val app = application as PrismKitApp
         HomeViewModelFactory(
-            appContext = app,
-            privilegeManager = app.privilegeManager,
-            integrityBackend = app.integrityBackend,
-            remoteSyncService = app.remoteDataSyncService,
-            spoofBackend = app.spoofBackend,
+            appContext = prismKitApp,
+            privilegeManager = prismKitApp.privilegeManager,
+            integrityBackend = prismKitApp.integrityBackend,
+            remoteSyncService = prismKitApp.remoteDataSyncService,
+            spoofBackend = prismKitApp.spoofBackend,
         )
     }
 
     private val integrityViewModel: IntegrityFixViewModel by viewModels {
-        val app = application as PrismKitApp
         IntegrityFixViewModelFactory(
-            appContext = app,
-            backend = app.integrityBackend,
-            remoteSyncService = app.remoteDataSyncService,
+            appContext = prismKitApp,
+            backend = prismKitApp.integrityBackend,
+            remoteSyncService = prismKitApp.remoteDataSyncService,
         )
     }
 
     private val featuresViewModel: FeaturesViewModel by viewModels {
-        val app = application as PrismKitApp
-        FeaturesViewModelFactory(backend = app.spoofBackend)
+        FeaturesViewModelFactory(backend = prismKitApp.spoofBackend)
     }
 
     private val spoofingAppViewModel: SpoofingAppViewModel by viewModels {
-        val app = application as PrismKitApp
         SpoofingAppViewModelFactory(
-            appContext = app,
-            backend = app.spoofBackend,
-            remoteSyncService = app.remoteDataSyncService,
+            appContext = prismKitApp,
+            backend = prismKitApp.spoofBackend,
+            remoteSyncService = prismKitApp.remoteDataSyncService,
         )
     }
+
+    private val payloadDumperViewModel: PayloadDumperViewModel by viewModels {
+        PayloadDumperViewModelFactory(application)
+    }
+
+    private var requestedTool by mutableStateOf<ToolDestination?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        handleLaunchIntent(intent)
 
         setContent {
             val prefs by settingsViewModel.preferences.collectAsStateWithLifecycle()
@@ -158,12 +167,29 @@ class MainActivity : AppCompatActivity() {
                     integrityViewModel = integrityViewModel,
                     featuresViewModel = featuresViewModel,
                     spoofingAppViewModel = spoofingAppViewModel,
+                    payloadDumperViewModel = payloadDumperViewModel,
                     settingsViewModel = settingsViewModel,
+                    requestedTool = requestedTool,
+                    onConsumeRequestedTool = { requestedTool = null },
                     onCopySpec = { label, value ->
                         copySpecToClipboard(this, label, value)
                     },
                 )
             }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleLaunchIntent(intent)
+    }
+
+    private fun handleLaunchIntent(intent: Intent?) {
+        val target = intent?.getStringExtra(PayloadDumpService.EXTRA_OPEN_TOOL) ?: return
+        if (target == PayloadDumpService.EXTRA_OPEN_TOOL_PAYLOAD) {
+            requestedTool = ToolDestination.PAYLOAD
+            intent.removeExtra(PayloadDumpService.EXTRA_OPEN_TOOL)
         }
     }
 }
@@ -174,12 +200,22 @@ private fun PrismKitRootShell(
     integrityViewModel: IntegrityFixViewModel,
     featuresViewModel: FeaturesViewModel,
     spoofingAppViewModel: SpoofingAppViewModel,
+    payloadDumperViewModel: PayloadDumperViewModel,
     settingsViewModel: SettingsViewModel,
+    requestedTool: ToolDestination?,
+    onConsumeRequestedTool: () -> Unit,
     onCopySpec: (label: String, value: String) -> Unit,
 ) {
     val scope = rememberCoroutineScope()
     var activeTool by rememberSaveable { mutableStateOf<ToolDestination?>(null) }
     val integrityUiState by integrityViewModel.uiState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(requestedTool) {
+        if (requestedTool != null) {
+            activeTool = requestedTool
+            onConsumeRequestedTool()
+        }
+    }
 
     val homeTitle = stringResource(R.string.tab_home)
     val toolsTitle = stringResource(R.string.tab_tools)
@@ -283,7 +319,12 @@ private fun PrismKitRootShell(
                     contentPadding = padding,
                 )
             }
-            ToolDestination.PAYLOAD -> { padding -> PayloadPlaceholderScreen(contentPadding = padding) }
+            ToolDestination.PAYLOAD -> { padding ->
+                PayloadDumperScreen(
+                    viewModel = payloadDumperViewModel,
+                    contentPadding = padding,
+                )
+            }
             ToolDestination.OVERLAY -> { padding -> OverlayPlaceholderScreen(contentPadding = padding) }
             null -> null
         }

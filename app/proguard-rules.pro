@@ -4,3 +4,4 @@
 -keep class com.prismkit.toolbox.privilege.IPrismShizukuService** { *; }
 -keep class rikka.shizuku.** { *; }
 -keep class com.topjohnwu.superuser.** { *; }
+-keep class com.github.luben.zstd.** { *; }

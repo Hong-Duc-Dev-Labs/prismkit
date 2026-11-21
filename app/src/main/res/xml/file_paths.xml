@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <external-files-path
+        name="external_files"
+        path="." />
+    <files-path
+        name="internal_payloads"
+        path="PrismKit/Payloads/" />
+    <cache-path
+        name="payload_cache"
+        path="payloads/" />
+    <external-path
+        name="public_downloads_payloads"
+        path="Download/PrismKit/Payloads/" />
+</paths>

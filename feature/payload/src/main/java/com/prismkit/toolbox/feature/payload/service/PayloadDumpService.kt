@@ -736,7 +736,12 @@ class PayloadDumpService : Service() {
         progressPercent: Int,
         indeterminate: Boolean,
     ) {
-        if (!canPostNotifications()) return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            return
+        }
         val notification = buildProgressNotification(title, contentText, progressPercent, indeterminate)
         runCatching {
             NotificationManagerCompat.from(this).notify(NOTIFICATION_ID_PROGRESS, notification)
@@ -780,7 +785,12 @@ class PayloadDumpService : Service() {
         results: List<PartitionDumpResult>,
         customTreeUri: Uri?,
     ) {
-        if (!canPostNotifications()) return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            return
+        }
         val firstPath = results.first().outputLocation.displayPath
         val folderSummary =
             if (results.size == 1) {
@@ -864,11 +874,6 @@ class PayloadDumpService : Service() {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
     }
-
-    private fun canPostNotifications(): Boolean =
-        Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
-            PackageManager.PERMISSION_GRANTED
 
     companion object {
         const val ACTION_START_DUMP = "com.prismkit.toolbox.feature.payload.ACTION_START_DUMP"

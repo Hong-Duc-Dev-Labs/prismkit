@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">PrismKit</string>
+    <string name="xposed_description">PrismKit device spoofing, per-app Build/prop overrides, and feature hooks</string>
     <string name="tab_home">Home</string>
     <string name="tab_tools">Tools</string>
     <string name="tab_settings">Settings</string>

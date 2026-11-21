@@ -52,7 +52,13 @@ import com.prismkit.toolbox.feature.settings.SettingsScreen
 import com.prismkit.toolbox.feature.settings.SettingsViewModel
 import com.prismkit.toolbox.feature.settings.SettingsViewModelFactory
 import com.prismkit.toolbox.feature.settings.ThemeMode
-import com.prismkit.toolbox.feature.spoof.SpoofPlaceholderScreen
+import com.prismkit.toolbox.feature.spoof.FeaturesScreen
+import com.prismkit.toolbox.feature.spoof.FeaturesViewModel
+import com.prismkit.toolbox.feature.spoof.FeaturesViewModelFactory
+import com.prismkit.toolbox.feature.spoof.R as SpoofR
+import com.prismkit.toolbox.feature.spoof.SpoofingAppScreen
+import com.prismkit.toolbox.feature.spoof.SpoofingAppViewModel
+import com.prismkit.toolbox.feature.spoof.SpoofingAppViewModelFactory
 import com.prismkit.toolbox.ui.app.EssentialsAppShell
 import com.prismkit.toolbox.ui.app.ShellTab
 import com.prismkit.toolbox.ui.components.PullTitleHeader
@@ -66,6 +72,7 @@ private enum class ToolDestination {
     INTEGRITY,
     INTEGRITY_TARGETS,
     SPOOF,
+    SPOOF_APPS,
     PAYLOAD,
     OVERLAY,
 }
@@ -87,6 +94,7 @@ class MainActivity : AppCompatActivity() {
             privilegeManager = app.privilegeManager,
             integrityBackend = app.integrityBackend,
             remoteSyncService = app.remoteDataSyncService,
+            spoofBackend = app.spoofBackend,
         )
     }
 
@@ -95,6 +103,20 @@ class MainActivity : AppCompatActivity() {
         IntegrityFixViewModelFactory(
             appContext = app,
             backend = app.integrityBackend,
+            remoteSyncService = app.remoteDataSyncService,
+        )
+    }
+
+    private val featuresViewModel: FeaturesViewModel by viewModels {
+        val app = application as PrismKitApp
+        FeaturesViewModelFactory(backend = app.spoofBackend)
+    }
+
+    private val spoofingAppViewModel: SpoofingAppViewModel by viewModels {
+        val app = application as PrismKitApp
+        SpoofingAppViewModelFactory(
+            appContext = app,
+            backend = app.spoofBackend,
             remoteSyncService = app.remoteDataSyncService,
         )
     }
@@ -134,6 +156,8 @@ class MainActivity : AppCompatActivity() {
                 PrismKitRootShell(
                     homeViewModel = homeViewModel,
                     integrityViewModel = integrityViewModel,
+                    featuresViewModel = featuresViewModel,
+                    spoofingAppViewModel = spoofingAppViewModel,
                     settingsViewModel = settingsViewModel,
                     onCopySpec = { label, value ->
                         copySpecToClipboard(this, label, value)
@@ -148,6 +172,8 @@ class MainActivity : AppCompatActivity() {
 private fun PrismKitRootShell(
     homeViewModel: HomeViewModel,
     integrityViewModel: IntegrityFixViewModel,
+    featuresViewModel: FeaturesViewModel,
+    spoofingAppViewModel: SpoofingAppViewModel,
     settingsViewModel: SettingsViewModel,
     onCopySpec: (label: String, value: String) -> Unit,
 ) {
@@ -166,6 +192,11 @@ private fun PrismKitRootShell(
         activeTool = ToolDestination.INTEGRITY
     }
 
+    fun openSpoof() {
+        featuresViewModel.refresh(showFeedback = false)
+        activeTool = ToolDestination.SPOOF
+    }
+
     val tabs =
         listOf(
             ShellTab(
@@ -180,6 +211,7 @@ private fun PrismKitRootShell(
                         scope.launch { pagerState.animateScrollToPage(1) }
                     },
                     onOpenIntegrity = { openIntegrity() },
+                    onOpenSpoof = { openSpoof() },
                 )
             },
             ShellTab(
@@ -190,10 +222,10 @@ private fun PrismKitRootShell(
                     contentPadding = padding,
                     integrityUpdateAvailable = integrityUiState.remoteSyncStatus.updateAvailable,
                     onSelectTool = { destination ->
-                        if (destination == ToolDestination.INTEGRITY) {
-                            openIntegrity()
-                        } else {
-                            activeTool = destination
+                        when (destination) {
+                            ToolDestination.INTEGRITY -> openIntegrity()
+                            ToolDestination.SPOOF -> openSpoof()
+                            else -> activeTool = destination
                         }
                     },
                 )
@@ -214,6 +246,7 @@ private fun PrismKitRootShell(
             ToolDestination.INTEGRITY -> stringResource(R.string.tools_integrity_title)
             ToolDestination.INTEGRITY_TARGETS -> stringResource(IntegrityR.string.targets_title)
             ToolDestination.SPOOF -> stringResource(R.string.tools_spoof_title)
+            ToolDestination.SPOOF_APPS -> stringResource(SpoofR.string.spoof_apps_title)
             ToolDestination.PAYLOAD -> stringResource(R.string.tools_payload_title)
             ToolDestination.OVERLAY -> stringResource(R.string.tools_overlay_title)
             null -> null
@@ -234,7 +267,22 @@ private fun PrismKitRootShell(
                     contentPadding = padding,
                 )
             }
-            ToolDestination.SPOOF -> { padding -> SpoofPlaceholderScreen(contentPadding = padding) }
+            ToolDestination.SPOOF -> { padding ->
+                FeaturesScreen(
+                    viewModel = featuresViewModel,
+                    onOpenPerAppSpoofing = {
+                        spoofingAppViewModel.refresh(showFeedback = false)
+                        activeTool = ToolDestination.SPOOF_APPS
+                    },
+                    contentPadding = padding,
+                )
+            }
+            ToolDestination.SPOOF_APPS -> { padding ->
+                SpoofingAppScreen(
+                    viewModel = spoofingAppViewModel,
+                    contentPadding = padding,
+                )
+            }
             ToolDestination.PAYLOAD -> { padding -> PayloadPlaceholderScreen(contentPadding = padding) }
             ToolDestination.OVERLAY -> { padding -> OverlayPlaceholderScreen(contentPadding = padding) }
             null -> null
@@ -244,13 +292,21 @@ private fun PrismKitRootShell(
         tabs = tabs,
         pagerState = pagerState,
         subScreenTitle = subScreenTitle,
-        subScreenIsBeta = activeTool == ToolDestination.SPOOF,
+        subScreenIsBeta = false,
         onSubScreenBack =
             activeTool?.let { currentTool ->
                 {
                     activeTool =
                         when (currentTool) {
                             ToolDestination.INTEGRITY_TARGETS -> ToolDestination.INTEGRITY
+                            ToolDestination.SPOOF_APPS -> {
+                                featuresViewModel.refresh(showFeedback = false)
+                                ToolDestination.SPOOF
+                            }
+                            ToolDestination.SPOOF -> {
+                                homeViewModel.refreshDiagnostics()
+                                null
+                            }
                             else -> null
                         }
                 }

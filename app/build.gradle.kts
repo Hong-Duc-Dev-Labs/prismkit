@@ -64,6 +64,7 @@ dependencies {
     implementation(project(":core:ui"))
     implementation(project(":core:privilege"))
     implementation(project(":core:backend"))
+    implementation(project(":hook-xposed"))
 
     implementation(project(":feature:home"))
     implementation(project(":feature:integrity"))

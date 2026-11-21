@@ -3,9 +3,12 @@ package com.prismkit.toolbox
 import android.app.Application
 import com.prismkit.toolbox.backend.IntegrityBackend
 import com.prismkit.toolbox.backend.RemoteDataSyncService
+import com.prismkit.toolbox.backend.SpoofBackend
 import com.prismkit.toolbox.backend.TrickyStorePifBackend
+import com.prismkit.toolbox.backend.XposedConfigBackend
 import com.prismkit.toolbox.feature.settings.AppPreferences
 import com.prismkit.toolbox.feature.settings.AppPreferencesRepository
+import com.prismkit.toolbox.hook.XposedStatusBridge
 import com.prismkit.toolbox.model.PrivilegePreference
 import com.prismkit.toolbox.privilege.PrivilegeManager
 import com.prismkit.toolbox.privilege.RootShellProvider
@@ -43,6 +46,9 @@ class PrismKitApp : Application() {
     lateinit var integrityBackend: IntegrityBackend
         private set
 
+    lateinit var spoofBackend: SpoofBackend
+        private set
+
     lateinit var remoteDataSyncService: RemoteDataSyncService
         private set
 
@@ -76,7 +82,17 @@ class PrismKitApp : Application() {
                 preferenceProvider = { preferencesRepository.latestPreferences.privilegePreference },
                 rootFallbackEnabledProvider = { preferencesRepository.latestPreferences.rootFallbackEnabled },
             )
-        integrityBackend = TrickyStorePifBackend(privilegeManager.asPrivilegeProvider())
+        val sharedPrivilegeProvider = privilegeManager.asPrivilegeProvider()
+        integrityBackend = TrickyStorePifBackend(sharedPrivilegeProvider)
+        spoofBackend =
+            XposedConfigBackend.create(
+                context = this,
+                privilegeProvider = sharedPrivilegeProvider,
+                hookActiveProvider = { XposedStatusBridge.isModuleActive() },
+                frameworkInfoProvider = {
+                    XposedStatusBridge.frameworkName() to XposedStatusBridge.frameworkApiVersion()
+                },
+            )
         remoteDataSyncService = RemoteDataSyncService.create(this)
 
         appScope.launch {

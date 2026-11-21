@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="xposed_scope">
+        <item>com.prismkit.toolbox</item>
+        <item>com.google.android.apps.photos</item>
+        <item>com.google.android.googlequicksearchbox</item>
+        <item>com.google.android.as</item>
+        <item>com.google.android.as.oss</item>
+        <item>com.google.android.dialer</item>
+        <item>com.google.android.apps.nexuslauncher</item>
+        <item>com.google.android.apps.recorder</item>
+        <item>com.google.android.apps.wallpaper</item>
+        <item>com.google.android.apps.emojiwallpaper</item>
+        <item>com.google.android.apps.aiwallpapers</item>
+        <item>com.google.android.apps.turbo</item>
+        <item>com.google.android.apps.wellbeing</item>
+        <item>com.google.android.apps.messaging</item>
+        <item>com.google.android.apps.pixel.agent</item>
+        <item>com.google.android.apps.weather</item>
+        <item>com.google.android.GoogleCamera</item>
+        <item>com.netflix.mediaclient</item>
+        <item>com.disney.disneyplus</item>
+        <item>in.startv.hotstar</item>
+        <item>com.meizu.media.music</item>
+        <item>com.meizu.flyme.music</item>
+        <item>com.facebook.orca</item>
+        <item>com.riotgames.league.teamfighttactics</item>
+        <item>com.riotgames.league.teamfighttacticsvn</item>
+        <item>com.riotgames.league.teamfighttacticstw</item>
+        <item>com.tencent.ig</item>
+        <item>com.pubg.imobile</item>
+        <item>com.pubg.krmobile</item>
+        <item>com.vng.pubgmobile</item>
+        <item>com.activision.callofduty.shooter</item>
+        <item>com.garena.game.codm</item>
+        <item>com.miHoYo.GenshinImpact</item>
+        <item>com.HoYoverse.hkrpgoversea</item>
+        <item>com.mobile.legends</item>
+        <item>com.dts.freefireth</item>
+        <item>com.dts.freefiremax</item>
+        <item>com.epicgames.fortnite</item>
+        <item>com.riotgames.league.wildrift</item>
+    </string-array>
+</resources>

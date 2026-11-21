@@ -38,7 +38,7 @@ dependencies {
     implementation(libs.libsu.service)
     implementation(libs.libsu.nio)
     implementation(libs.shizuku.api)
-    implementation(libs.shizuku.provider)
+    api(libs.shizuku.provider)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

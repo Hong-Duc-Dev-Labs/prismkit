@@ -7,4 +7,5 @@ interface IPrismShizukuService {
     Bundle execCommand(in String[] argv) = 1;
     Bundle readFile(String path) = 2;
     Bundle writeFileAtomic(String path, in byte[] content, String modeOctal) = 3;
+    Bundle sampleSystemMetrics(String surfaceLayerHint) = 4;
 }

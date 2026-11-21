@@ -136,6 +136,227 @@ class PrismShizukuUserService : IPrismShizukuService.Stub() {
         }
     }
 
+    override fun sampleSystemMetrics(surfaceLayerHint: String?): Bundle {
+        val warnings = ArrayList<String>()
+
+        val procStat =
+            runCatching {
+                readProcStatPrefix(File("/proc/stat"))
+            }.getOrElse {
+                warnings += WARNING_PROC_STAT_DENIED
+                null
+            }
+
+        val cpuFreqSamples = ArrayList<String>()
+        runCatching {
+            val policyDirs =
+                File("/sys/devices/system/cpu/cpufreq")
+                    .listFiles { file -> file.isDirectory && file.name.startsWith("policy") }
+                    ?.sortedBy { it.name }
+                    .orEmpty()
+            collectReadableTexts(policyDirs, "scaling_cur_freq", cpuFreqSamples)
+            if (cpuFreqSamples.isEmpty()) {
+                val cpuDirs =
+                    File("/sys/devices/system/cpu")
+                        .listFiles { file -> file.isDirectory && CPU_DIR_REGEX.matches(file.name) }
+                        ?.sortedBy { it.name }
+                        .orEmpty()
+                collectReadableTexts(cpuDirs, "cpufreq/scaling_cur_freq", cpuFreqSamples)
+            }
+        }
+        if (cpuFreqSamples.isEmpty()) {
+            warnings += WARNING_CPU_FREQ_DENIED
+        }
+
+        val thermalSamples = ArrayList<String>()
+        var thermalServiceOutput: String? = null
+        runCatching {
+            val zones =
+                File("/sys/class/thermal")
+                    .listFiles { file -> file.isDirectory && file.name.startsWith("thermal_zone") }
+                    ?.sortedBy { it.name }
+                    .orEmpty()
+            for (zone in zones) {
+                runCatching {
+                    val typeFile = File(zone, "type")
+                    val tempFile = File(zone, "temp")
+                    if (typeFile.canRead() && tempFile.canRead()) {
+                        val zoneType = typeFile.readText(Charsets.UTF_8).trim()
+                        val zoneTemp = tempFile.readText(Charsets.UTF_8).trim()
+                        if (zoneType.isNotEmpty() && zoneTemp.isNotEmpty()) {
+                            thermalSamples += "$zoneType\t$zoneTemp"
+                        }
+                    }
+                }
+            }
+        }
+        if (!hasPlausibleThermalReading(thermalSamples)) {
+            val serviceDump =
+                runCatching {
+                    runBoundedProcess(
+                        argv = arrayOf("dumpsys", "thermalservice"),
+                        timeoutSeconds = 2L,
+                        maxOutputBytes = 64 * 1024,
+                    )
+                }.getOrNull()
+            if (serviceDump != null && serviceDump.isSuccess && serviceDump.stdout.isNotEmpty()) {
+                thermalServiceOutput = serviceDump.stdout.joinToString("\n")
+            } else if (thermalSamples.isEmpty()) {
+                warnings += WARNING_THERMAL_DENIED
+            }
+        }
+
+        val (resolvedLayer, latencyLines, sampleTimeNanos) = sampleSurfaceFlingerLatency(surfaceLayerHint)
+        if (latencyLines.size < 2) {
+            warnings += WARNING_SURFACE_FLINGER_UNAVAILABLE
+        }
+
+        return Bundle().apply {
+            putBoolean(KEY_OK, true)
+            if (procStat != null) putString(KEY_PROC_STAT, procStat)
+            putStringArrayList(KEY_CPU_FREQ_SAMPLES, cpuFreqSamples)
+            putStringArrayList(KEY_THERMAL_SAMPLES, thermalSamples)
+            if (thermalServiceOutput != null) putString(KEY_THERMAL_SERVICE_OUTPUT, thermalServiceOutput)
+            if (resolvedLayer != null) putString(KEY_SURFACE_LAYER, resolvedLayer)
+            putStringArrayList(KEY_SURFACE_LATENCY_LINES, ArrayList(latencyLines))
+            putLong(KEY_SAMPLE_TIME_NANOS, sampleTimeNanos)
+            putStringArrayList(KEY_WARNINGS, warnings)
+        }
+    }
+
+    private fun sampleSurfaceFlingerLatency(
+        surfaceLayerHint: String?,
+    ): Triple<String?, List<String>, Long> {
+        val hint =
+            surfaceLayerHint
+                ?.takeIf { it.isNotBlank() && '\u0000' !in it }
+                ?.let(SurfaceFlingerLayerSelector::normalizeLayerName)
+
+        if (hint != null) {
+            val hintResult =
+                runBoundedProcess(
+                    argv = arrayOf("dumpsys", "SurfaceFlinger", "--latency", hint),
+                    timeoutSeconds = 2L,
+                    maxOutputBytes = 64 * 1024,
+                )
+            val hintTime = System.nanoTime()
+            if (hintResult.isSuccess && hintResult.stdout.size >= 2) {
+                return Triple(hint, hintResult.stdout, hintTime)
+            }
+        }
+
+        val windowDisplays =
+            runCatching {
+                runBoundedProcess(
+                    argv = arrayOf("dumpsys", "window", "displays"),
+                    timeoutSeconds = 2L,
+                    maxOutputBytes = 64 * 1024,
+                ).stdout
+            }.getOrDefault(emptyList())
+        val focusedToken = SurfaceFlingerLayerSelector.extractFocusedWindowToken(windowDisplays)
+
+        val listResult =
+            runCatching {
+                runBoundedProcess(
+                    argv = arrayOf("dumpsys", "SurfaceFlinger", "--list"),
+                    timeoutSeconds = 2L,
+                    maxOutputBytes = 128 * 1024,
+                )
+            }.getOrNull()
+
+        if (listResult == null || !listResult.isSuccess) {
+            return Triple(null, emptyList(), System.nanoTime())
+        }
+
+        val candidates =
+            SurfaceFlingerLayerSelector.selectCandidateLayers(
+                listLines = listResult.stdout,
+                focusedWindowToken = focusedToken,
+                maxCandidates = 4,
+            )
+
+        var firstMatchedLayer: String? = null
+        var firstMatchedLines: List<String> = emptyList()
+        var firstMatchedTime = System.nanoTime()
+
+        for (candidate in candidates.take(3)) {
+            val res =
+                runBoundedProcess(
+                    argv = arrayOf("dumpsys", "SurfaceFlinger", "--latency", candidate),
+                    timeoutSeconds = 2L,
+                    maxOutputBytes = 64 * 1024,
+                )
+            val sampledAt = System.nanoTime()
+            if (res.isSuccess && res.stdout.size >= 2) {
+                if (hasLatencyFrameRows(res.stdout)) {
+                    return Triple(candidate, res.stdout, sampledAt)
+                }
+                if (firstMatchedLayer == null) {
+                    firstMatchedLayer = candidate
+                    firstMatchedLines = res.stdout
+                    firstMatchedTime = sampledAt
+                }
+            }
+        }
+
+        return if (firstMatchedLayer != null) {
+            Triple(firstMatchedLayer, firstMatchedLines, firstMatchedTime)
+        } else {
+            Triple(null, emptyList(), System.nanoTime())
+        }
+    }
+
+    private fun hasLatencyFrameRows(lines: List<String>): Boolean {
+        if (lines.size < 2) return false
+        for (i in 1 until lines.size) {
+            val cols = lines[i].trim().split(WHITESPACE_REGEX)
+            if (cols.size == 3) {
+                val actual = cols[1].toLongOrNull() ?: continue
+                if (actual > 0L && actual != Long.MAX_VALUE) {
+                    return true
+                }
+            }
+        }
+        return false
+    }
+
+    private fun collectReadableTexts(
+        dirs: List<File>,
+        relativePath: String,
+        sink: MutableList<String>,
+    ) {
+        for (dir in dirs) {
+            runCatching {
+                val file = File(dir, relativePath)
+                if (file.canRead()) {
+                    file.readText(Charsets.UTF_8).trim().takeIf { it.isNotEmpty() }?.let {
+                        sink += it
+                    }
+                }
+            }
+        }
+    }
+
+    private fun readProcStatPrefix(file: File): String {
+        val sb = StringBuilder()
+        file.bufferedReader(Charsets.UTF_8).use { reader ->
+            while (sb.length < MAX_PROC_STAT_CHARS) {
+                val line = reader.readLine() ?: break
+                if (!line.startsWith("cpu")) {
+                    if (sb.isNotEmpty()) break else continue
+                }
+                sb.append(line).append('\n')
+            }
+        }
+        return sb.toString()
+    }
+
+    private fun hasPlausibleThermalReading(samples: List<String>): Boolean =
+        samples.any { entry ->
+            val raw = entry.substringAfter('\t', "").trim().toDoubleOrNull()
+            raw != null && raw > 0.0
+        }
+
     private fun failureBundle(message: String): Bundle =
         Bundle().apply {
             putBoolean(KEY_OK, false)
@@ -149,7 +370,22 @@ class PrismShizukuUserService : IPrismShizukuService.Stub() {
         const val KEY_OK = "ok"
         const val KEY_BYTES = "bytes"
         const val KEY_ERROR = "error"
+        const val KEY_PROC_STAT = "proc_stat"
+        const val KEY_CPU_FREQ_SAMPLES = "cpu_freq_samples"
+        const val KEY_THERMAL_SAMPLES = "thermal_samples"
+        const val KEY_THERMAL_SERVICE_OUTPUT = "thermal_service_output"
+        const val KEY_SURFACE_LAYER = "surface_layer"
+        const val KEY_SURFACE_LATENCY_LINES = "surface_latency_lines"
+        const val KEY_SAMPLE_TIME_NANOS = "sample_time_nanos"
+        const val KEY_WARNINGS = "warnings"
+        const val WARNING_PROC_STAT_DENIED = "proc_stat_denied"
+        const val WARNING_CPU_FREQ_DENIED = "cpufreq_denied"
+        const val WARNING_THERMAL_DENIED = "thermal_denied"
+        const val WARNING_SURFACE_FLINGER_UNAVAILABLE = "surfaceflinger_unavailable"
         const val MAX_BINDER_TRANSFER_BYTES = 512 * 1024
+        private const val MAX_PROC_STAT_CHARS = 32 * 1024
+        private val CPU_DIR_REGEX = Regex("^cpu\\d+$")
+        private val WHITESPACE_REGEX = Regex("\\s+")
     }
 }
 
@@ -285,6 +521,42 @@ class ShizukuProvider(
             Result.failure(IOException(result.stderrText.ifBlank { "Shizuku failed to grant $permission" }))
         }
     }
+
+    suspend fun sampleSystemMetrics(surfaceLayerHint: String? = null): Result<RawSystemMetricsSnapshot> =
+        withContext(Dispatchers.IO) {
+            callServiceWithRetry { service ->
+                val bundle = service.sampleSystemMetrics(surfaceLayerHint)
+                if (!bundle.getBoolean(PrismShizukuUserService.KEY_OK, false)) {
+                    throw IOException(
+                        bundle.getString(PrismShizukuUserService.KEY_ERROR) ?: "Shizuku metrics probe failed",
+                    )
+                }
+                val thermalPairs =
+                    bundle
+                        .getStringArrayList(PrismShizukuUserService.KEY_THERMAL_SAMPLES)
+                        .orEmpty()
+                        .mapNotNull { entry ->
+                            val tab = entry.indexOf('\t')
+                            if (tab > 0 && tab < entry.length - 1) {
+                                entry.substring(0, tab) to entry.substring(tab + 1)
+                            } else {
+                                null
+                            }
+                        }
+                RawSystemMetricsSnapshot(
+                    procStat = bundle.getString(PrismShizukuUserService.KEY_PROC_STAT),
+                    cpuFreqKhzSamples =
+                        bundle.getStringArrayList(PrismShizukuUserService.KEY_CPU_FREQ_SAMPLES).orEmpty(),
+                    thermalZoneSamples = thermalPairs,
+                    thermalServiceOutput = bundle.getString(PrismShizukuUserService.KEY_THERMAL_SERVICE_OUTPUT),
+                    resolvedSurfaceLayer = bundle.getString(PrismShizukuUserService.KEY_SURFACE_LAYER),
+                    surfaceLatencyLines =
+                        bundle.getStringArrayList(PrismShizukuUserService.KEY_SURFACE_LATENCY_LINES).orEmpty(),
+                    sampleTimeNanos = bundle.getLong(PrismShizukuUserService.KEY_SAMPLE_TIME_NANOS, 0L),
+                    warnings = bundle.getStringArrayList(PrismShizukuUserService.KEY_WARNINGS).orEmpty(),
+                )
+            }
+        }
 
     fun close() {
         runCatching {

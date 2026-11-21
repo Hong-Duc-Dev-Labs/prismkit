@@ -124,6 +124,17 @@ class PrivilegeManager(
     fun requestShizukuPermission(): Boolean =
         (shizukuProvider as? ShizukuProvider)?.requestPermission() ?: false
 
+    suspend fun sampleShizukuMetrics(surfaceLayerHint: String? = null): Result<RawSystemMetricsSnapshot> {
+        val current = ensureStatus()
+        if (!current.shizukuAuthorized) {
+            return Result.failure(SecurityException("Shizuku is not authorized"))
+        }
+        val shizuku =
+            shizukuProvider as? ShizukuProvider
+                ?: return Result.failure(IllegalStateException("Shizuku provider unavailable"))
+        return shizuku.sampleSystemMetrics(surfaceLayerHint)
+    }
+
     fun asPrivilegeProvider(): PrivilegeProvider =
         object : PrivilegeProvider {
             override val mode: PrivilegeMode

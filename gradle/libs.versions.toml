@@ -26,6 +26,8 @@ espresso = "3.6.1"
 libsu = "6.0.0"
 shizuku = "13.1.5"
 yukihook = "1.5.1"
+kavaref = "1.1.1"
+xposedApi = "82"
 protobuf = "4.29.1"
 okhttp = "4.12.0"
 commonsCompress = "1.27.1"
@@ -76,6 +78,11 @@ yukihook-core = { group = "com.highcapable.yukihookapi", name = "yukihook-core" 
 yukihook-compiler = { group = "com.highcapable.yukihookapi", name = "yukihook-compiler" }
 yukihook-extension-kavaref = { group = "com.highcapable.yukihookapi", name = "yukihook-extension-kavaref" }
 yukihook-runtime-xposed82 = { group = "com.highcapable.yukihookapi", name = "yukihook-runtime-xposed82" }
+kavaref-bom = { group = "com.highcapable.kavaref", name = "kavaref-bom", version.ref = "kavaref" }
+kavaref-core = { group = "com.highcapable.kavaref", name = "kavaref-core" }
+kavaref-android = { group = "com.highcapable.kavaref", name = "kavaref-android" }
+kavaref-extension = { group = "com.highcapable.kavaref", name = "kavaref-extension" }
+xposed-framework-api = { group = "de.robv.android.xposed", name = "api", version.ref = "xposedApi" }
 
 protobuf-kotlin-lite = { group = "com.google.protobuf", name = "protobuf-kotlin-lite", version.ref = "protobuf" }
 protobuf-protoc = { group = "com.google.protobuf", name = "protoc", version.ref = "protobuf" }

@@ -13,20 +13,12 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Archive
 import androidx.compose.material.icons.rounded.Build
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.Shield
-import androidx.compose.material.icons.rounded.Speed
-import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -34,10 +26,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.prismkit.toolbox.feature.home.HomeScreen
 import com.prismkit.toolbox.feature.home.HomeViewModel
@@ -47,7 +36,10 @@ import com.prismkit.toolbox.feature.integrity.IntegrityFixViewModel
 import com.prismkit.toolbox.feature.integrity.IntegrityFixViewModelFactory
 import com.prismkit.toolbox.feature.integrity.R as IntegrityR
 import com.prismkit.toolbox.feature.integrity.TargetListScreen
-import com.prismkit.toolbox.feature.overlay.OverlayPlaceholderScreen
+import com.prismkit.toolbox.feature.overlay.OverlaySettingsScreen
+import com.prismkit.toolbox.feature.overlay.OverlayViewModel
+import com.prismkit.toolbox.feature.overlay.OverlayViewModelFactory
+import com.prismkit.toolbox.feature.overlay.service.FpsCpuOverlayService
 import com.prismkit.toolbox.feature.payload.PayloadDumperScreen
 import com.prismkit.toolbox.feature.payload.PayloadDumperViewModel
 import com.prismkit.toolbox.feature.payload.PayloadDumperViewModelFactory
@@ -59,27 +51,15 @@ import com.prismkit.toolbox.feature.settings.ThemeMode
 import com.prismkit.toolbox.feature.spoof.FeaturesScreen
 import com.prismkit.toolbox.feature.spoof.FeaturesViewModel
 import com.prismkit.toolbox.feature.spoof.FeaturesViewModelFactory
-import com.prismkit.toolbox.feature.spoof.R as SpoofR
 import com.prismkit.toolbox.feature.spoof.SpoofingAppScreen
 import com.prismkit.toolbox.feature.spoof.SpoofingAppViewModel
 import com.prismkit.toolbox.feature.spoof.SpoofingAppViewModelFactory
+import com.prismkit.toolbox.ui.ToolDestination
+import com.prismkit.toolbox.ui.ToolsScreen
 import com.prismkit.toolbox.ui.app.EssentialsAppShell
 import com.prismkit.toolbox.ui.app.ShellTab
-import com.prismkit.toolbox.ui.components.PullTitleHeader
-import com.prismkit.toolbox.ui.components.rememberPullTitleHeaderState
-import com.prismkit.toolbox.ui.core.cards.SettingsItem
-import com.prismkit.toolbox.ui.core.containers.RoundedCardContainer
 import com.prismkit.toolbox.ui.theme.PrismKitTheme
 import kotlinx.coroutines.launch
-
-private enum class ToolDestination {
-    INTEGRITY,
-    INTEGRITY_TARGETS,
-    SPOOF,
-    SPOOF_APPS,
-    PAYLOAD,
-    OVERLAY,
-}
 
 class MainActivity : AppCompatActivity() {
     private val prismKitApp: PrismKitApp
@@ -127,6 +107,13 @@ class MainActivity : AppCompatActivity() {
         PayloadDumperViewModelFactory(application)
     }
 
+    private val overlayViewModel: OverlayViewModel by viewModels {
+        OverlayViewModelFactory(
+            appContext = application,
+            privilegeManager = prismKitApp.privilegeManager,
+        )
+    }
+
     private var requestedTool by mutableStateOf<ToolDestination?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -168,6 +155,7 @@ class MainActivity : AppCompatActivity() {
                     featuresViewModel = featuresViewModel,
                     spoofingAppViewModel = spoofingAppViewModel,
                     payloadDumperViewModel = payloadDumperViewModel,
+                    overlayViewModel = overlayViewModel,
                     settingsViewModel = settingsViewModel,
                     requestedTool = requestedTool,
                     onConsumeRequestedTool = { requestedTool = null },
@@ -186,11 +174,17 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun handleLaunchIntent(intent: Intent?) {
-        val target = intent?.getStringExtra(PayloadDumpService.EXTRA_OPEN_TOOL) ?: return
-        if (target == PayloadDumpService.EXTRA_OPEN_TOOL_PAYLOAD) {
-            requestedTool = ToolDestination.PAYLOAD
-            intent.removeExtra(PayloadDumpService.EXTRA_OPEN_TOOL)
+        val safeIntent = intent ?: return
+        val target =
+            safeIntent.getStringExtra(PayloadDumpService.EXTRA_OPEN_TOOL)
+                ?: safeIntent.getStringExtra(FpsCpuOverlayService.EXTRA_OPEN_TOOL)
+                ?: return
+        when (target) {
+            PayloadDumpService.EXTRA_OPEN_TOOL_PAYLOAD -> requestedTool = ToolDestination.PAYLOAD
+            FpsCpuOverlayService.EXTRA_OPEN_TOOL_OVERLAY -> requestedTool = ToolDestination.OVERLAY
         }
+        safeIntent.removeExtra(PayloadDumpService.EXTRA_OPEN_TOOL)
+        safeIntent.removeExtra(FpsCpuOverlayService.EXTRA_OPEN_TOOL)
     }
 }
 
@@ -201,6 +195,7 @@ private fun PrismKitRootShell(
     featuresViewModel: FeaturesViewModel,
     spoofingAppViewModel: SpoofingAppViewModel,
     payloadDumperViewModel: PayloadDumperViewModel,
+    overlayViewModel: OverlayViewModel,
     settingsViewModel: SettingsViewModel,
     requestedTool: ToolDestination?,
     onConsumeRequestedTool: () -> Unit,
@@ -208,10 +203,17 @@ private fun PrismKitRootShell(
 ) {
     val scope = rememberCoroutineScope()
     var activeTool by rememberSaveable { mutableStateOf<ToolDestination?>(null) }
+    var spoofAppsOpenedDirectly by rememberSaveable { mutableStateOf(false) }
+
+    val homeUiState by homeViewModel.uiState.collectAsStateWithLifecycle()
     val integrityUiState by integrityViewModel.uiState.collectAsStateWithLifecycle()
+    val overlayUiState by overlayViewModel.uiState.collectAsStateWithLifecycle()
 
     LaunchedEffect(requestedTool) {
         if (requestedTool != null) {
+            if (requestedTool == ToolDestination.OVERLAY) {
+                overlayViewModel.refreshState()
+            }
             activeTool = requestedTool
             onConsumeRequestedTool()
         }
@@ -230,8 +232,27 @@ private fun PrismKitRootShell(
 
     fun openSpoof() {
         featuresViewModel.refresh(showFeedback = false)
+        spoofAppsOpenedDirectly = false
         activeTool = ToolDestination.SPOOF
     }
+
+    fun openSpoofApps(directly: Boolean) {
+        spoofingAppViewModel.refresh(showFeedback = false)
+        spoofAppsOpenedDirectly = directly
+        activeTool = ToolDestination.SPOOF_APPS
+    }
+
+    fun openOverlay() {
+        overlayViewModel.refreshState()
+        activeTool = ToolDestination.OVERLAY
+    }
+
+    val effectiveRemoteSyncStatus =
+        if (integrityUiState.remoteSyncStatus.lastCheckedEpochMs >= homeUiState.remoteSyncStatus.lastCheckedEpochMs) {
+            integrityUiState.remoteSyncStatus
+        } else {
+            homeUiState.remoteSyncStatus
+        }
 
     val tabs =
         listOf(
@@ -254,13 +275,16 @@ private fun PrismKitRootShell(
                 title = toolsTitle,
                 icon = Icons.Rounded.Build,
             ) { padding ->
-                ToolsTabScreen(
+                ToolsScreen(
                     contentPadding = padding,
-                    integrityUpdateAvailable = integrityUiState.remoteSyncStatus.updateAvailable,
+                    remoteSyncStatus = effectiveRemoteSyncStatus,
+                    overlayRunning = overlayUiState.runtimeState.isRunning,
                     onSelectTool = { destination ->
                         when (destination) {
                             ToolDestination.INTEGRITY -> openIntegrity()
                             ToolDestination.SPOOF -> openSpoof()
+                            ToolDestination.SPOOF_APPS -> openSpoofApps(directly = true)
+                            ToolDestination.OVERLAY -> openOverlay()
                             else -> activeTool = destination
                         }
                     },
@@ -281,8 +305,8 @@ private fun PrismKitRootShell(
         when (activeTool) {
             ToolDestination.INTEGRITY -> stringResource(R.string.tools_integrity_title)
             ToolDestination.INTEGRITY_TARGETS -> stringResource(IntegrityR.string.targets_title)
-            ToolDestination.SPOOF -> stringResource(R.string.tools_spoof_title)
-            ToolDestination.SPOOF_APPS -> stringResource(SpoofR.string.spoof_apps_title)
+            ToolDestination.SPOOF -> stringResource(R.string.tools_features_title)
+            ToolDestination.SPOOF_APPS -> stringResource(R.string.tools_spoofing_app_title)
             ToolDestination.PAYLOAD -> stringResource(R.string.tools_payload_title)
             ToolDestination.OVERLAY -> stringResource(R.string.tools_overlay_title)
             null -> null
@@ -306,10 +330,7 @@ private fun PrismKitRootShell(
             ToolDestination.SPOOF -> { padding ->
                 FeaturesScreen(
                     viewModel = featuresViewModel,
-                    onOpenPerAppSpoofing = {
-                        spoofingAppViewModel.refresh(showFeedback = false)
-                        activeTool = ToolDestination.SPOOF_APPS
-                    },
+                    onOpenPerAppSpoofing = { openSpoofApps(directly = false) },
                     contentPadding = padding,
                 )
             }
@@ -325,7 +346,12 @@ private fun PrismKitRootShell(
                     contentPadding = padding,
                 )
             }
-            ToolDestination.OVERLAY -> { padding -> OverlayPlaceholderScreen(contentPadding = padding) }
+            ToolDestination.OVERLAY -> { padding ->
+                OverlaySettingsScreen(
+                    viewModel = overlayViewModel,
+                    contentPadding = padding,
+                )
+            }
             null -> null
         }
 
@@ -341,8 +367,14 @@ private fun PrismKitRootShell(
                         when (currentTool) {
                             ToolDestination.INTEGRITY_TARGETS -> ToolDestination.INTEGRITY
                             ToolDestination.SPOOF_APPS -> {
-                                featuresViewModel.refresh(showFeedback = false)
-                                ToolDestination.SPOOF
+                                if (spoofAppsOpenedDirectly) {
+                                    spoofAppsOpenedDirectly = false
+                                    homeViewModel.refreshDiagnostics()
+                                    null
+                                } else {
+                                    featuresViewModel.refresh(showFeedback = false)
+                                    ToolDestination.SPOOF
+                                }
                             }
                             ToolDestination.SPOOF -> {
                                 homeViewModel.refreshDiagnostics()
@@ -354,72 +386,6 @@ private fun PrismKitRootShell(
             },
         subScreenContent = subScreenContent,
     )
-}
-
-@Composable
-private fun ToolsTabScreen(
-    contentPadding: PaddingValues,
-    integrityUpdateAvailable: Boolean,
-    onSelectTool: (ToolDestination) -> Unit,
-) {
-    val headerState = rememberPullTitleHeaderState()
-    val listState = rememberLazyListState()
-
-    LazyColumn(
-        state = listState,
-        modifier = Modifier.fillMaxSize().nestedScroll(headerState.nestedScrollConnection),
-        contentPadding =
-            PaddingValues(
-                top = contentPadding.calculateTopPadding(),
-                bottom = 150.dp,
-                start = 16.dp,
-                end = 16.dp,
-            ),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        item {
-            PullTitleHeader(
-                title = stringResource(R.string.tools_title),
-                caption = stringResource(R.string.tools_caption),
-                state = headerState,
-            )
-        }
-
-        item {
-            RoundedCardContainer(title = stringResource(R.string.tools_group_modules)) {
-                SettingsItem(
-                    title = stringResource(R.string.tools_integrity_title),
-                    description = stringResource(R.string.tools_integrity_desc),
-                    valueText =
-                        if (integrityUpdateAvailable) {
-                            stringResource(R.string.tools_integrity_update_badge)
-                        } else {
-                            null
-                        },
-                    icon = Icons.Rounded.Shield,
-                    onClick = { onSelectTool(ToolDestination.INTEGRITY) },
-                )
-                SettingsItem(
-                    title = stringResource(R.string.tools_spoof_title),
-                    description = stringResource(R.string.tools_spoof_desc),
-                    icon = Icons.Rounded.Tune,
-                    onClick = { onSelectTool(ToolDestination.SPOOF) },
-                )
-                SettingsItem(
-                    title = stringResource(R.string.tools_payload_title),
-                    description = stringResource(R.string.tools_payload_desc),
-                    icon = Icons.Rounded.Archive,
-                    onClick = { onSelectTool(ToolDestination.PAYLOAD) },
-                )
-                SettingsItem(
-                    title = stringResource(R.string.tools_overlay_title),
-                    description = stringResource(R.string.tools_overlay_desc),
-                    icon = Icons.Rounded.Speed,
-                    onClick = { onSelectTool(ToolDestination.OVERLAY) },
-                )
-            }
-        }
-    }
 }
 
 private fun copySpecToClipboard(

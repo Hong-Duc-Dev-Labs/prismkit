@@ -6,6 +6,7 @@ import com.prismkit.toolbox.backend.RemoteDataSyncService
 import com.prismkit.toolbox.backend.SpoofBackend
 import com.prismkit.toolbox.backend.TrickyStorePifBackend
 import com.prismkit.toolbox.backend.XposedConfigBackend
+import com.prismkit.toolbox.feature.overlay.OverlayDependencyProvider
 import com.prismkit.toolbox.feature.settings.AppPreferences
 import com.prismkit.toolbox.feature.settings.AppPreferencesRepository
 import com.prismkit.toolbox.hook.XposedStatusBridge
@@ -18,12 +19,13 @@ import com.prismkit.toolbox.utils.HapticUtil
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 
-class PrismKitApp : Application() {
+class PrismKitApp :
+    Application(),
+    OverlayDependencyProvider {
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     lateinit var preferencesRepository: AppPreferencesRepository
@@ -40,7 +42,7 @@ class PrismKitApp : Application() {
     private lateinit var shizukuProvider: ShizukuProvider
     private lateinit var standardProvider: StandardPrivilegeProvider
 
-    lateinit var privilegeManager: PrivilegeManager
+    override lateinit var privilegeManager: PrivilegeManager
         private set
 
     lateinit var integrityBackend: IntegrityBackend
@@ -103,8 +105,10 @@ class PrismKitApp : Application() {
         }
 
         appScope.launch {
-            shizukuProvider.statusChangeTick.drop(1).collect {
-                privilegeManager.refreshStatus()
+            shizukuProvider.statusChangeTick.collect { tick ->
+                if (tick > 0L) {
+                    privilegeManager.refreshStatus()
+                }
             }
         }
     }

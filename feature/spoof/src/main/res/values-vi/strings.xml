@@ -1,9 +1,162 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="spoof_title">Tính năng &amp; Giả lập</string>
-    <string name="spoof_caption">Hook LSPosed &amp; hồ sơ thiết bị từng ứng dụng</string>
-    <string name="spoof_group_status">Trạng thái mô-đun</string>
-    <string name="spoof_placeholder_title">Giả lập từng ứng dụng &amp; Cờ tính năng</string>
-    <string name="spoof_placeholder_desc">Hook Xposed YukiHook 1.5.1 (Google Photos, mở khóa FPS game, props từng app) sẽ có ở Giai đoạn 4.</string>
-    <string name="spoof_placeholder_badge">GĐ 4</string>
+    <string name="spoof_caption">Hook LSPosed, tinh chỉnh hệ thống &amp; props từng app</string>
+
+    <string name="spoof_group_status">Mô-đun &amp; Phạm vi</string>
+    <string name="spoof_group_media_google">Đa phương tiện &amp; Google</string>
+    <string name="spoof_group_gaming_display">Game &amp; Hiển thị</string>
+    <string name="spoof_group_system_tweaks">Tinh chỉnh hệ thống</string>
+    <string name="spoof_group_maintenance">Bảo trì</string>
+
+    <string name="spoof_hook_status_title">Cầu nối YukiHook Xposed</string>
+    <string name="spoof_hook_status_active_desc">Hook LSPosed đang hoạt động • Lưu trữ: %1$s (chạm để làm mới)</string>
+    <string name="spoof_hook_status_inactive_desc">LSPosed chưa kích hoạt — đang lưu vào %1$s cho tới khi bật trong LSPosed Manager</string>
+    <string name="spoof_hook_badge_active">Hoạt động</string>
+    <string name="spoof_hook_badge_inactive">Chưa bật</string>
+
+    <string name="spoof_storage_world_readable">World-readable</string>
+    <string name="spoof_storage_private_fallback">Bản nháp riêng</string>
+    <string name="spoof_storage_settings_secure">Settings.Secure</string>
+    <string name="spoof_storage_unavailable">Không khả dụng</string>
+
+    <string name="spoof_per_app_entry_title">Quản lý giả lập từng ứng dụng</string>
+    <string name="spoof_per_app_entry_desc">Ghi đè Build &amp; thông số thiết bị theo từng app bằng mẫu hoặc app-props.json</string>
+    <string name="spoof_per_app_entry_badge">%1$d/%2$d đang bật</string>
+
+    <string name="feature_photos_title">Giả lập Google Photos</string>
+    <string name="feature_photos_desc">Danh tính Pixel XL (marlin) &amp; cờ Nexus preload cho Google Photos</string>
+    <string name="feature_photos_info">Giả lập các trường Build thành Pixel XL (marlin), bật tính năng NEXUS_PRELOAD và ẩn các tính năng Pixel 2017–2024 trong com.google.android.apps.photos.</string>
+    <string name="feature_photos_scope">Phạm vi LSPosed: com.google.android.apps.photos</string>
+
+    <string name="feature_pixel_apps_title">Giả lập ứng dụng Pixel</string>
+    <string name="feature_pixel_apps_desc">Thông số Pixel 9 Pro XL &amp; cờ Pixel Experience cho ứng dụng Google</string>
+    <string name="feature_pixel_apps_info">Giả lập Build và SystemProperties thành Pixel 9 Pro XL (komodo) đồng thời cấp tính năng PIXEL_EXPERIENCE cho các ứng dụng Google được hỗ trợ.</string>
+    <string name="feature_pixel_apps_scope">Phạm vi LSPosed: Google Search, ASI, Dialer, Launcher, Camera, Recorder</string>
+
+    <string name="feature_netflix_title">Giả lập Netflix</string>
+    <string name="feature_netflix_desc">Áp dụng cấu hình Xiaomi 14 Ultra cho Netflix</string>
+    <string name="feature_netflix_info">Ghi đè Build và ro.product.* bên trong com.netflix.mediaclient để cải thiện tương thích phát HD/HDR trên ROM tùy biến.</string>
+    <string name="feature_netflix_scope">Phạm vi LSPosed: com.netflix.mediaclient</string>
+
+    <string name="feature_disney_title">Giả lập Disney+</string>
+    <string name="feature_disney_desc">Áp dụng cấu hình Samsung Galaxy S24 Ultra cho Disney+ / Hotstar</string>
+    <string name="feature_disney_info">Ghi đè Build và ro.product.* bên trong các gói Disney+ và Hotstar.</string>
+    <string name="feature_disney_scope">Phạm vi LSPosed: com.disney.disneyplus, in.startv.hotstar</string>
+
+    <string name="feature_meizu_title">Giả lập Meizu Music</string>
+    <string name="feature_meizu_desc">Áp dụng danh tính Meizu 21 Pro cho Meizu / Flyme Music</string>
+    <string name="feature_meizu_info">Áp dụng thông số thiết bị Meizu 21 Pro trong ứng dụng Meizu/Flyme Music để mở khóa lời bài hát thanh trạng thái và tính năng OEM.</string>
+    <string name="feature_meizu_scope">Phạm vi LSPosed: com.meizu.media.music, com.meizu.flyme.music</string>
+
+    <string name="feature_messenger_title">Bong bóng chat Messenger</string>
+    <string name="feature_messenger_desc">Giả lập Pixel 5 trong Messenger để khôi phục bong bóng chat cổ điển</string>
+    <string name="feature_messenger_info">Trình bày thông số Build Pixel 5 (redfin) cho com.facebook.orca nhằm khôi phục hành vi chat heads cổ điển.</string>
+    <string name="feature_messenger_scope">Phạm vi LSPosed: com.facebook.orca</string>
+
+    <string name="feature_tft_fps_title">Mở khóa FPS TFT Mobile</string>
+    <string name="feature_tft_fps_desc">Giả lập ASUS ROG Phone 8 Pro cho Đấu Trường Chân Lý Mobile</string>
+    <string name="feature_tft_fps_info">Áp dụng Build và ro.product.* của ASUS_AI2401 cho các bản TFT Mobile Quốc tế, VN và TW.</string>
+    <string name="feature_tft_fps_scope">Phạm vi LSPosed: com.riotgames.league.teamfighttactics*</string>
+
+    <string name="feature_game_props_title">Giả lập cấu hình Game</string>
+    <string name="feature_game_props_desc">Áp dụng hồ sơ ROG Phone 8 Pro FPS cao cho các game hỗ trợ</string>
+    <string name="feature_game_props_info">Áp dụng thông số ASUS_AI2401 cho các tựa game phổ biến (PUBG, CODM, Genshin, HSR, MLBB, Free Fire, Wild Rift).</string>
+    <string name="feature_game_props_scope">Phạm vi LSPosed: các gói game mục tiêu</string>
+
+    <string name="feature_secure_flag_title">Tắt cờ bảo mật (Secure Flag)</string>
+    <string name="feature_secure_flag_desc">Loại bỏ FLAG_SECURE trên các app trong phạm vi để chụp/quay màn hình</string>
+    <string name="feature_secure_flag_info">Hook Window.setFlags, Window.addFlags và SurfaceView.setSecure để xóa FLAG_SECURE cho mọi app thuộc phạm vi LSPosed (luôn loại trừ chính PrismKit).</string>
+    <string name="feature_secure_flag_scope">Phạm vi LSPosed: các app cần cho phép chụp màn hình</string>
+
+    <string name="tweak_rotation_title">Nút gợi ý xoay màn hình</string>
+    <string name="tweak_rotation_desc">Bật/tắt show_rotation_suggestions trong Settings.Secure</string>
+    <string name="tweak_show_touches_title">Hiển thị thao tác chạm</string>
+    <string name="tweak_show_touches_desc">Hiển thị điểm chạm trực quan qua Settings.System show_touches</string>
+    <string name="tweak_setprop_title">Thuộc tính hệ thống (setprop)</string>
+    <string name="tweak_setprop_desc_ready">Thực thi lệnh setprop đã xác thực thông qua Root</string>
+    <string name="tweak_setprop_desc_root_needed">Cần quyền Root đang hoạt động để chạy setprop</string>
+    <string name="spoof_root_ready_badge">Sẵn sàng Root</string>
+    <string name="spoof_root_required_badge">Cần Root</string>
+    <string name="spoof_tweak_privilege_required">Cần quyền Root hoặc Shizuku để áp dụng tinh chỉnh hệ thống</string>
+    <string name="spoof_setprop_root_required">Cần quyền Root để chạy setprop</string>
+
+    <string name="spoof_refresh_title">Làm mới trạng thái Hook &amp; Tinh chỉnh</string>
+    <string name="spoof_refresh_desc">Kiểm tra lại kích hoạt LSPosed, quyền lưu trữ và cài đặt hệ thống</string>
+    <string name="spoof_status_scanning">Đang quét…</string>
+
+    <string name="spoof_reset_title">Khôi phục mặc định Giả lập</string>
+    <string name="spoof_reset_desc">Tắt tất cả công tắc tính năng và tùy chọn xóa hồ sơ từng app</string>
+    <string name="spoof_reset_dialog_title">Đặt lại cài đặt Giả lập</string>
+    <string name="spoof_reset_dialog_desc">Tắt toàn bộ các công tắc tính năng Xposed về mặc định?</string>
+    <string name="spoof_reset_include_profiles">Đồng thời xóa toàn bộ %1$d hồ sơ giả lập từng ứng dụng</string>
+    <string name="spoof_reset_confirm">Đặt lại</string>
+
+    <string name="spoof_setprop_dialog_title">Chạy setprop</string>
+    <string name="spoof_setprop_dialog_desc">Đặt thuộc tính hệ thống Android khi chạy. Tên khóa chỉ cho phép chữ, số, ., _ và -.</string>
+    <string name="spoof_setprop_key_hint">Tên khóa (vd: debug.sf.latch_unsignaled)</string>
+    <string name="spoof_setprop_value_hint">Giá trị</string>
+    <string name="spoof_setprop_apply">Áp dụng</string>
+    <string name="spoof_setprop_invalid_key">Tên khóa không hợp lệ (chỉ dùng a-z, A-Z, 0-9, ., _, - và không bắt đầu/kết thúc bằng dấu chấm)</string>
+    <string name="spoof_setprop_invalid_value">Giá trị tối đa 91 byte UTF-8 và không chứa ký tự xuống dòng</string>
+
+    <string name="spoof_apps_title">Giả lập từng ứng dụng</string>
+    <string name="spoof_apps_caption">Tùy chỉnh thuộc tính Build theo từng ứng dụng đã cài</string>
+    <string name="spoof_apps_search_hint">Tìm tên ứng dụng hoặc gói…</string>
+    <string name="spoof_apps_add_manual_cd">Thêm gói thủ công</string>
+    <string name="spoof_apps_auto_import">Tự động nhập app-props.json</string>
+    <string name="spoof_apps_auto_import_cached">Tự động nhập app-props.json (%1$d mẫu đã lưu)</string>
+    <string name="spoof_apps_filter_user">Người dùng</string>
+    <string name="spoof_apps_filter_system">Hệ thống</string>
+    <string name="spoof_apps_filter_configured">Đã cấu hình</string>
+    <string name="spoof_apps_group_packages">Ứng dụng (%1$d)</string>
+    <string name="spoof_apps_empty_title">Không có ứng dụng khớp</string>
+    <string name="spoof_apps_empty_desc">Thử thay đổi từ khóa tìm kiếm, chuyển bộ lọc hoặc thêm gói thủ công.</string>
+    <string name="spoof_apps_manual_badge">Thủ công</string>
+    <string name="spoof_apps_row_desc_preset">%1$s • %2$s (%3$d props)</string>
+    <string name="spoof_apps_row_desc_props">%1$s • %2$d props tùy chỉnh</string>
+    <string name="spoof_apps_action_edit">Sửa Props</string>
+    <string name="spoof_apps_action_remove">Xóa</string>
+
+    <string name="spoof_action_save">Lưu</string>
+    <string name="spoof_editor_enabled_label">Bật giả lập cho ứng dụng này</string>
+    <string name="spoof_editor_preset_label">Nhãn hồ sơ / mẫu (tùy chọn)</string>
+    <string name="spoof_editor_pick_preset">Chọn mẫu thiết bị</string>
+    <string name="spoof_editor_tab_kv">Khóa / Giá trị</string>
+    <string name="spoof_editor_tab_json">JSON thô</string>
+    <string name="spoof_editor_key_hint">KHÓA (A-Z, 0-9, _)</string>
+    <string name="spoof_editor_value_hint">Giá trị</string>
+    <string name="spoof_editor_delete_row_cd">Xóa dòng thuộc tính</string>
+    <string name="spoof_editor_add_row">Thêm thuộc tính</string>
+    <string name="spoof_editor_json_label">Đối tượng JSON thuộc tính</string>
+    <string name="spoof_editor_remove_profile">Xóa hồ sơ ứng dụng</string>
+    <string name="spoof_editor_empty_error">Cần nhập ít nhất một thuộc tính Build hợp lệ</string>
+    <string name="spoof_editor_blank_key_error">Tên khóa không được để trống khi đã nhập giá trị</string>
+    <string name="spoof_editor_duplicate_key_error">Tên khóa bị trùng: %1$s</string>
+    <string name="spoof_editor_invalid_key_error">Tên khóa "%1$s" không hợp lệ (chỉ dùng A-Z, 0-9, _)</string>
+    <string name="spoof_editor_invalid_value_error">Giá trị không hợp lệ cho thuộc tính "%1$s"</string>
+    <string name="spoof_editor_invalid_json_error">Định dạng JSON thuộc tính không hợp lệ</string>
+
+    <string name="spoof_preset_picker_title">Mẫu thiết bị có sẵn</string>
+    <string name="spoof_preset_search_hint">Lọc mẫu thiết bị…</string>
+    <string name="spoof_preset_empty">Không tìm thấy mẫu thiết bị phù hợp</string>
+    <string name="spoof_prop_count_badge">%1$d thuộc tính</string>
+
+    <string name="spoof_manual_pkg_title">Thêm gói thủ công</string>
+    <string name="spoof_manual_pkg_desc">Nhập tên gói Android (ví dụ com.example.game) để cấu hình thuộc tính giả lập.</string>
+    <string name="spoof_manual_pkg_hint">Tên gói</string>
+    <string name="spoof_manual_pkg_continue">Cấu hình</string>
+    <string name="spoof_manual_pkg_invalid">Hãy nhập tên gói Android hợp lệ (vd: com.vendor.app)</string>
+
+    <string name="spoof_feedback_refreshed">Đã làm mới trạng thái giả lập</string>
+    <string name="spoof_feedback_flags_saved">Đã cập nhật cờ tính năng</string>
+    <string name="spoof_feedback_tweak_applied">Đã cập nhật tinh chỉnh hệ thống</string>
+    <string name="spoof_feedback_setprop_applied">Đã áp dụng %1$s</string>
+    <string name="spoof_feedback_reset_done">Đã khôi phục cài đặt giả lập mặc định</string>
+    <string name="spoof_feedback_profile_saved">Đã lưu hồ sơ giả lập ứng dụng</string>
+    <string name="spoof_feedback_profile_removed">Đã xóa hồ sơ giả lập ứng dụng</string>
+    <string name="spoof_feedback_profile_toggled">Đã cập nhật trạng thái giả lập app</string>
+    <string name="spoof_feedback_auto_import_done">Đã áp dụng %1$d/%2$d mẫu ứng dụng từ xa</string>
+    <string name="spoof_feedback_auto_import_empty">Chưa có bộ nhớ đệm app-props.json — hãy đồng bộ dữ liệu từ xa trong Sửa Integrity trước</string>
+    <string name="spoof_feedback_error">Lỗi: %1$s</string>
 </resources>

@@ -1,9 +1,162 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="spoof_title">Features &amp; Spoofing</string>
-    <string name="spoof_caption">LSPosed hooks &amp; per-app device profiles</string>
-    <string name="spoof_group_status">Module Status</string>
-    <string name="spoof_placeholder_title">Per-App Spoof &amp; Feature Flags</string>
-    <string name="spoof_placeholder_desc">YukiHook 1.5.1 Xposed hooks (Photos unlimited, Game FPS unlock, per-app props) arrive in Phase 4.</string>
-    <string name="spoof_placeholder_badge">Phase 4</string>
+    <string name="spoof_caption">LSPosed hooks, system tweaks &amp; per-app props</string>
+
+    <string name="spoof_group_status">Module &amp; Scope</string>
+    <string name="spoof_group_media_google">Media &amp; Google Apps</string>
+    <string name="spoof_group_gaming_display">Gaming &amp; Display</string>
+    <string name="spoof_group_system_tweaks">System Tweaks</string>
+    <string name="spoof_group_maintenance">Maintenance</string>
+
+    <string name="spoof_hook_status_title">YukiHook Xposed Bridge</string>
+    <string name="spoof_hook_status_active_desc">LSPosed hook active • Storage: %1$s (tap to refresh)</string>
+    <string name="spoof_hook_status_inactive_desc">LSPosed inactive — saving to %1$s until activated in LSPosed Manager</string>
+    <string name="spoof_hook_badge_active">Active</string>
+    <string name="spoof_hook_badge_inactive">Inactive</string>
+
+    <string name="spoof_storage_world_readable">World-readable</string>
+    <string name="spoof_storage_private_fallback">Private draft</string>
+    <string name="spoof_storage_settings_secure">Settings.Secure</string>
+    <string name="spoof_storage_unavailable">Unavailable</string>
+
+    <string name="spoof_per_app_entry_title">Per-App Spoofing Manager</string>
+    <string name="spoof_per_app_entry_desc">Override Build &amp; device props per app using presets or app-props.json</string>
+    <string name="spoof_per_app_entry_badge">%1$d/%2$d active</string>
+
+    <string name="feature_photos_title">Spoof Google Photos</string>
+    <string name="feature_photos_desc">Pixel XL (marlin) identity &amp; Nexus preload flags for Google Photos</string>
+    <string name="feature_photos_info">Spoofs Build fields to Pixel XL (marlin), exposes NEXUS_PRELOAD system features, and hides Pixel 2017–2024 features inside com.google.android.apps.photos.</string>
+    <string name="feature_photos_scope">LSPosed scope: com.google.android.apps.photos</string>
+
+    <string name="feature_pixel_apps_title">Spoof Pixel-Style Apps</string>
+    <string name="feature_pixel_apps_desc">Pixel 9 Pro XL props &amp; Pixel Experience features for Google apps</string>
+    <string name="feature_pixel_apps_info">Spoofs Build and SystemProperties to Pixel 9 Pro XL (komodo) and injects PIXEL_EXPERIENCE system features for supported Google apps.</string>
+    <string name="feature_pixel_apps_scope">LSPosed scope: Google Search, ASI, Dialer, Launcher, Camera, Recorder</string>
+
+    <string name="feature_netflix_title">Spoof Netflix</string>
+    <string name="feature_netflix_desc">Apply flagship Xiaomi 14 Ultra identity to Netflix</string>
+    <string name="feature_netflix_info">Overrides Build and ro.product.* properties inside com.netflix.mediaclient to improve HD/HDR compatibility on non-certified ROMs.</string>
+    <string name="feature_netflix_scope">LSPosed scope: com.netflix.mediaclient</string>
+
+    <string name="feature_disney_title">Spoof Disney+</string>
+    <string name="feature_disney_desc">Apply Samsung Galaxy S24 Ultra identity to Disney+ / Hotstar</string>
+    <string name="feature_disney_info">Overrides Build and ro.product.* properties inside Disney+ and Hotstar packages.</string>
+    <string name="feature_disney_scope">LSPosed scope: com.disney.disneyplus, in.startv.hotstar</string>
+
+    <string name="feature_meizu_title">Spoof Meizu Music</string>
+    <string name="feature_meizu_desc">Expose Meizu 21 Pro identity to Meizu / Flyme Music</string>
+    <string name="feature_meizu_info">Applies Meizu 21 Pro device properties inside Meizu/Flyme Music packages for status-bar lyrics and OEM feature gates.</string>
+    <string name="feature_meizu_scope">LSPosed scope: com.meizu.media.music, com.meizu.flyme.music</string>
+
+    <string name="feature_messenger_title">Messenger Chat Heads</string>
+    <string name="feature_messenger_desc">Spoof Pixel 5 identity in Messenger to restore classic chat heads</string>
+    <string name="feature_messenger_info">Presents Pixel 5 (redfin) Build properties inside com.facebook.orca so Messenger can opt into classic chat heads behavior.</string>
+    <string name="feature_messenger_scope">LSPosed scope: com.facebook.orca</string>
+
+    <string name="feature_tft_fps_title">Unlock FPS in TFT Mobile</string>
+    <string name="feature_tft_fps_desc">Spoof ASUS ROG Phone 8 Pro for Teamfight Tactics Mobile</string>
+    <string name="feature_tft_fps_info">Applies ASUS_AI2401 Build and ro.product.* overrides for Riot Games TFT Mobile global, VN, and TW packages.</string>
+    <string name="feature_tft_fps_scope">LSPosed scope: com.riotgames.league.teamfighttactics*</string>
+
+    <string name="feature_game_props_title">Spoof Game Props</string>
+    <string name="feature_game_props_desc">Apply high-FPS ROG Phone 8 Pro profile to supported games</string>
+    <string name="feature_game_props_info">Applies ASUS_AI2401 Build and SystemProperties overrides inside popular mobile games (PUBG, CODM, Genshin, HSR, MLBB, Free Fire, Wild Rift).</string>
+    <string name="feature_game_props_scope">LSPosed scope: target game packages</string>
+
+    <string name="feature_secure_flag_title">Disable Secure Flag</string>
+    <string name="feature_secure_flag_desc">Strip FLAG_SECURE from scoped apps to allow screenshots &amp; recording</string>
+    <string name="feature_secure_flag_info">Hooks Window.setFlags, Window.addFlags, and SurfaceView.setSecure to clear FLAG_SECURE for every app in your LSPosed scope (PrismKit itself is always excluded).</string>
+    <string name="feature_secure_flag_scope">LSPosed scope: target apps requiring screenshots</string>
+
+    <string name="tweak_rotation_title">Rotation Suggestion Button</string>
+    <string name="tweak_rotation_desc">Toggle Android show_rotation_suggestions in Settings.Secure</string>
+    <string name="tweak_show_touches_title">Show Touches</string>
+    <string name="tweak_show_touches_desc">Display visual touch indicators via Settings.System show_touches</string>
+    <string name="tweak_setprop_title">System Property (setprop)</string>
+    <string name="tweak_setprop_desc_ready">Execute validated setprop key/value changes via Root</string>
+    <string name="tweak_setprop_desc_root_needed">Requires active Root access to run setprop</string>
+    <string name="spoof_root_ready_badge">Root ready</string>
+    <string name="spoof_root_required_badge">Root needed</string>
+    <string name="spoof_tweak_privilege_required">Root or Shizuku access is required for system tweaks</string>
+    <string name="spoof_setprop_root_required">Root access is required to run setprop</string>
+
+    <string name="spoof_refresh_title">Refresh Hook &amp; Tweaks State</string>
+    <string name="spoof_refresh_desc">Re-check LSPosed activation, storage permissions, and system tweaks</string>
+    <string name="spoof_status_scanning">Scanning…</string>
+
+    <string name="spoof_reset_title">Reset Spoof Defaults</string>
+    <string name="spoof_reset_desc">Turn off all feature switches and optionally clear per-app profiles</string>
+    <string name="spoof_reset_dialog_title">Reset Spoof Settings</string>
+    <string name="spoof_reset_dialog_desc">Disable all global Xposed feature toggles back to defaults?</string>
+    <string name="spoof_reset_include_profiles">Also remove all %1$d per-app spoof profiles</string>
+    <string name="spoof_reset_confirm">Reset now</string>
+
+    <string name="spoof_setprop_dialog_title">Run setprop</string>
+    <string name="spoof_setprop_dialog_desc">Set a runtime Android system property. Keys allow letters, digits, ., _, and -.</string>
+    <string name="spoof_setprop_key_hint">Property key (e.g. debug.sf.latch_unsignaled)</string>
+    <string name="spoof_setprop_value_hint">Property value</string>
+    <string name="spoof_setprop_apply">Apply</string>
+    <string name="spoof_setprop_invalid_key">Invalid property key (use a-z, A-Z, 0-9, ., _, - without leading/trailing dots)</string>
+    <string name="spoof_setprop_invalid_value">Value must be at most 91 UTF-8 bytes without line breaks</string>
+
+    <string name="spoof_apps_title">Per-App Spoofing</string>
+    <string name="spoof_apps_caption">Customize Build properties per installed app</string>
+    <string name="spoof_apps_search_hint">Search apps or package names…</string>
+    <string name="spoof_apps_add_manual_cd">Add manual package</string>
+    <string name="spoof_apps_auto_import">Auto-Import app-props.json</string>
+    <string name="spoof_apps_auto_import_cached">Auto-Import app-props.json (%1$d presets cached)</string>
+    <string name="spoof_apps_filter_user">User</string>
+    <string name="spoof_apps_filter_system">System</string>
+    <string name="spoof_apps_filter_configured">Configured</string>
+    <string name="spoof_apps_group_packages">Applications (%1$d)</string>
+    <string name="spoof_apps_empty_title">No matching applications</string>
+    <string name="spoof_apps_empty_desc">Adjust the search query, switch tabs, or add a package manually.</string>
+    <string name="spoof_apps_manual_badge">Manual</string>
+    <string name="spoof_apps_row_desc_preset">%1$s • %2$s (%3$d props)</string>
+    <string name="spoof_apps_row_desc_props">%1$s • %2$d custom props</string>
+    <string name="spoof_apps_action_edit">Edit Props</string>
+    <string name="spoof_apps_action_remove">Remove</string>
+
+    <string name="spoof_action_save">Save</string>
+    <string name="spoof_editor_enabled_label">Enable spoofing for this app</string>
+    <string name="spoof_editor_preset_label">Profile / Preset label (optional)</string>
+    <string name="spoof_editor_pick_preset">Pick Sample Device Preset</string>
+    <string name="spoof_editor_tab_kv">Key / Value</string>
+    <string name="spoof_editor_tab_json">Raw JSON</string>
+    <string name="spoof_editor_key_hint">KEY (A-Z, 0-9, _)</string>
+    <string name="spoof_editor_value_hint">Value</string>
+    <string name="spoof_editor_delete_row_cd">Remove property row</string>
+    <string name="spoof_editor_add_row">Add Property Row</string>
+    <string name="spoof_editor_json_label">Properties JSON object</string>
+    <string name="spoof_editor_remove_profile">Delete app profile</string>
+    <string name="spoof_editor_empty_error">Provide at least one valid Build property</string>
+    <string name="spoof_editor_blank_key_error">Property key cannot be blank when a value is entered</string>
+    <string name="spoof_editor_duplicate_key_error">Duplicate property key: %1$s</string>
+    <string name="spoof_editor_invalid_key_error">Invalid property key "%1$s" (use A-Z, 0-9, _ only)</string>
+    <string name="spoof_editor_invalid_value_error">Invalid value for property "%1$s"</string>
+    <string name="spoof_editor_invalid_json_error">Invalid properties JSON object</string>
+
+    <string name="spoof_preset_picker_title">Sample Device Presets</string>
+    <string name="spoof_preset_search_hint">Filter device presets…</string>
+    <string name="spoof_preset_empty">No matching device presets found</string>
+    <string name="spoof_prop_count_badge">%1$d properties</string>
+
+    <string name="spoof_manual_pkg_title">Add Package Manually</string>
+    <string name="spoof_manual_pkg_desc">Enter an Android package name (for example com.example.game) to configure spoof properties.</string>
+    <string name="spoof_manual_pkg_hint">Package name</string>
+    <string name="spoof_manual_pkg_continue">Configure</string>
+    <string name="spoof_manual_pkg_invalid">Enter a valid Android package name (e.g. com.vendor.app)</string>
+
+    <string name="spoof_feedback_refreshed">Spoof status refreshed</string>
+    <string name="spoof_feedback_flags_saved">Feature flag updated</string>
+    <string name="spoof_feedback_tweak_applied">System tweak updated</string>
+    <string name="spoof_feedback_setprop_applied">Applied %1$s</string>
+    <string name="spoof_feedback_reset_done">Spoof settings reset to defaults</string>
+    <string name="spoof_feedback_profile_saved">Per-app spoof profile saved</string>
+    <string name="spoof_feedback_profile_removed">Per-app spoof profile removed</string>
+    <string name="spoof_feedback_profile_toggled">App spoof toggle updated</string>
+    <string name="spoof_feedback_auto_import_done">Applied %1$d/%2$d remote app presets</string>
+    <string name="spoof_feedback_auto_import_empty">No cached app-props.json presets found — run Remote Sync in Integrity Fix first</string>
+    <string name="spoof_feedback_error">Error: %1$s</string>
 </resources>

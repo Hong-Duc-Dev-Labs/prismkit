@@ -4,3 +4,4 @@
 }
 -keep class com.prismkit.toolbox.hook.PrismKitHookEntry { *; }
 -keep class com.prismkit.toolbox.hook.PrismKitHookEntry_YukiHookXposedInit { *; }
+-dontwarn de.robv.android.xposed.**

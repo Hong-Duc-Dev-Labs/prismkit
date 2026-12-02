@@ -35,7 +35,11 @@ class BuildSpoofHooker(
         fields: Map<String, String>,
         tag: String,
     ) {
-        val resolver = targetClass.resolve().optional(silent = true)
+        val resolver =
+            targetClass
+                .resolve()
+                .processor(AndroidHiddenApiBypassResolver())
+                .optional(silent = true)
         for ((fieldName, rawValue) in fields) {
             val resolvedField = resolver.firstFieldOrNull { name = fieldName }
             if (resolvedField == null) {

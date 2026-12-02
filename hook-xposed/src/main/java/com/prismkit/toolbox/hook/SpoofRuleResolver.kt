@@ -98,16 +98,14 @@ object SpoofRuleResolver {
             "com.riotgames.league.wildrift",
         )
 
-    private val PIXEL_XL_PHOTOS_ENABLE_FEATURES =
-        setOf(
-            "com.google.android.apps.photos.NEXUS_PRELOAD",
-            "com.google.android.apps.photos.nexus_preload",
-        )
-
-    private val PIXEL_EXPERIENCE_FEATURES =
+    private val BASE_PIXEL_FEATURES =
         setOf(
             "com.google.android.feature.PIXEL_EXPERIENCE",
             "com.google.android.feature.GOOGLE_EXPERIENCE",
+        )
+
+    private val MODERN_PIXEL_EXPERIENCE_FEATURES =
+        setOf(
             "com.google.android.feature.PIXEL_2017_EXPERIENCE",
             "com.google.android.feature.PIXEL_2018_EXPERIENCE",
             "com.google.android.feature.PIXEL_2019_EXPERIENCE",
@@ -119,12 +117,34 @@ object SpoofRuleResolver {
             "com.google.android.feature.PIXEL_2022_EXPERIENCE",
             "com.google.android.feature.PIXEL_2022_MIDYEAR_EXPERIENCE",
             "com.google.android.feature.PIXEL_2023_EXPERIENCE",
+            "com.google.android.feature.PIXEL_2023_MIDYEAR_EXPERIENCE",
             "com.google.android.feature.PIXEL_2024_EXPERIENCE",
+            "com.google.android.feature.PIXEL_2024_MIDYEAR_EXPERIENCE",
+            "com.google.android.feature.PIXEL_2025_EXPERIENCE",
+            "com.google.android.feature.PIXEL_2025_MIDYEAR_EXPERIENCE",
+            "com.google.android.feature.PIXEL_2026_EXPERIENCE",
+            "com.google.android.feature.PIXEL_2026_MIDYEAR_EXPERIENCE",
+            "com.google.android.feature.PIXEL_2027_MIDYEAR_EXPERIENCE",
         )
 
-    private val PIXEL_XL_PHOTOS_DISABLE_FEATURES =
-        PIXEL_EXPERIENCE_FEATURES +
+    private val PIXEL_XL_PHOTOS_ENABLE_FEATURES =
+        BASE_PIXEL_FEATURES +
             setOf(
+                "com.google.android.apps.photos.NEXUS_PRELOAD",
+                "com.google.android.apps.photos.nexus_preload",
+                "com.google.android.apps.photos.PIXEL_PRELOAD",
+                "com.google.android.apps.photos.PIXEL_2016_PRELOAD",
+            )
+
+    private val PIXEL_EXPERIENCE_FEATURES =
+        BASE_PIXEL_FEATURES + MODERN_PIXEL_EXPERIENCE_FEATURES
+
+    private val PIXEL_XL_PHOTOS_DISABLE_FEATURES =
+        MODERN_PIXEL_EXPERIENCE_FEATURES +
+            setOf(
+                "com.google.android.apps.photos.PIXEL_2017_PRELOAD",
+                "com.google.android.apps.photos.PIXEL_2018_PRELOAD",
+                "com.google.android.apps.photos.PIXEL_2018_MIDYEAR_PRELOAD",
                 "com.google.android.apps.photos.PIXEL_2019_PRELOAD",
                 "com.google.android.apps.photos.PIXEL_2019_MIDYEAR_PRELOAD",
                 "com.google.android.apps.photos.PIXEL_2020_MIDYEAR_PRELOAD",
@@ -134,10 +154,15 @@ object SpoofRuleResolver {
     private val BUILD_FIELD_KEYS =
         setOf(
             "BRAND",
+            "BRAND_FOR_ATTESTATION",
             "MANUFACTURER",
+            "MANUFACTURER_FOR_ATTESTATION",
             "MODEL",
+            "MODEL_FOR_ATTESTATION",
             "DEVICE",
+            "DEVICE_FOR_ATTESTATION",
             "PRODUCT",
+            "PRODUCT_FOR_ATTESTATION",
             "FINGERPRINT",
             "HARDWARE",
             "BOARD",
@@ -152,25 +177,84 @@ object SpoofRuleResolver {
             "SOC_MODEL",
         )
 
+    private val ATTESTATION_MIRROR_KEYS =
+        mapOf(
+            "BRAND" to "BRAND_FOR_ATTESTATION",
+            "MANUFACTURER" to "MANUFACTURER_FOR_ATTESTATION",
+            "MODEL" to "MODEL_FOR_ATTESTATION",
+            "DEVICE" to "DEVICE_FOR_ATTESTATION",
+            "PRODUCT" to "PRODUCT_FOR_ATTESTATION",
+        )
+
     private val BUILD_VERSION_FIELD_KEYS =
         setOf(
             "SECURITY_PATCH",
             "RELEASE",
+            "RELEASE_OR_CODENAME",
+            "RELEASE_OR_PREVIEW_DISPLAY",
             "INCREMENTAL",
             "CODENAME",
             "SDK_INT",
+            "DEVICE_INITIAL_SDK_INT",
         )
 
     private val BUILD_TO_SYSPROP_KEYS: Map<String, List<String>> =
         mapOf(
-            "BRAND" to listOf("ro.product.brand", "ro.product.system.brand", "ro.product.vendor.brand"),
+            "BRAND" to
+                listOf(
+                    "ro.product.brand",
+                    "ro.product.system.brand",
+                    "ro.product.system_ext.brand",
+                    "ro.product.vendor.brand",
+                    "ro.product.product.brand",
+                    "ro.product.odm.brand",
+                ),
             "MANUFACTURER" to
-                listOf("ro.product.manufacturer", "ro.product.system.manufacturer", "ro.product.vendor.manufacturer"),
-            "MODEL" to listOf("ro.product.model", "ro.product.system.model", "ro.product.vendor.model"),
-            "DEVICE" to listOf("ro.product.device", "ro.product.system.device", "ro.product.vendor.device"),
-            "PRODUCT" to listOf("ro.product.name", "ro.product.system.name", "ro.product.vendor.name", "ro.build.product"),
+                listOf(
+                    "ro.product.manufacturer",
+                    "ro.product.system.manufacturer",
+                    "ro.product.system_ext.manufacturer",
+                    "ro.product.vendor.manufacturer",
+                    "ro.product.product.manufacturer",
+                    "ro.product.odm.manufacturer",
+                ),
+            "MODEL" to
+                listOf(
+                    "ro.product.model",
+                    "ro.product.system.model",
+                    "ro.product.system_ext.model",
+                    "ro.product.vendor.model",
+                    "ro.product.product.model",
+                    "ro.product.odm.model",
+                ),
+            "DEVICE" to
+                listOf(
+                    "ro.product.device",
+                    "ro.product.system.device",
+                    "ro.product.system_ext.device",
+                    "ro.product.vendor.device",
+                    "ro.product.product.device",
+                    "ro.product.odm.device",
+                ),
+            "PRODUCT" to
+                listOf(
+                    "ro.product.name",
+                    "ro.product.system.name",
+                    "ro.product.system_ext.name",
+                    "ro.product.vendor.name",
+                    "ro.product.product.name",
+                    "ro.product.odm.name",
+                    "ro.build.product",
+                ),
             "FINGERPRINT" to
-                listOf("ro.build.fingerprint", "ro.system.build.fingerprint", "ro.vendor.build.fingerprint"),
+                listOf(
+                    "ro.build.fingerprint",
+                    "ro.system.build.fingerprint",
+                    "ro.system_ext.build.fingerprint",
+                    "ro.vendor.build.fingerprint",
+                    "ro.product.build.fingerprint",
+                    "ro.odm.build.fingerprint",
+                ),
             "HARDWARE" to listOf("ro.hardware"),
             "BOARD" to listOf("ro.product.board"),
             "ID" to listOf("ro.build.id"),
@@ -218,6 +302,12 @@ object SpoofRuleResolver {
         if (pkg.isEmpty() || pkg == SpoofPrefsContract.MODULE_PACKAGE_NAME) {
             return ResolvedSpoofPlan(packageName = pkg)
         }
+        if (pkg == "android") {
+            return ResolvedSpoofPlan(
+                packageName = pkg,
+                disableSecureFlag = flags.disableSecureFlag,
+            )
+        }
 
         val buildFields = linkedMapOf<String, String>()
         val buildVersionFields = linkedMapOf<String, String>()
@@ -230,7 +320,14 @@ object SpoofRuleResolver {
                 val key = rawKey.trim()
                 if (key.isEmpty()) continue
                 when (key) {
-                    in BUILD_FIELD_KEYS -> buildFields[key] = value
+                    in BUILD_FIELD_KEYS -> {
+                        buildFields[key] = value
+                        ATTESTATION_MIRROR_KEYS[key]?.let { attKey ->
+                            if (attKey !in props) {
+                                buildFields[attKey] = value
+                            }
+                        }
+                    }
                     in BUILD_VERSION_FIELD_KEYS -> buildVersionFields[key] = value
                 }
                 BUILD_TO_SYSPROP_KEYS[key]?.forEach { sysKey ->

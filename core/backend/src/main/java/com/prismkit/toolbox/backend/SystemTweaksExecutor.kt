@@ -87,8 +87,31 @@ class SystemTweaksExecutor(
         if (status.activeMode != PrivilegeMode.ROOT || !status.rootGranted) {
             return Result.failure(SecurityException("Root access is required to run setprop"))
         }
+        val resetpropBin = resolveResetpropBinary()
+        if (resetpropBin != null) {
+            val res = privilegeProvider.exec(resetpropBin, key, value)
+            return if (res.isSuccess) Result.success(Unit) else res.toFailure("resetprop")
+        }
+        if (key.startsWith("ro.")) {
+            return Result.failure(
+                IOException("Read-only property '$key' requires resetprop (Magisk/KernelSU/APatch)"),
+            )
+        }
         val res = privilegeProvider.exec("setprop", key, value)
         return if (res.isSuccess) Result.success(Unit) else res.toFailure("setprop")
+    }
+
+    private suspend fun resolveResetpropBinary(): String? {
+        val whichRes = privilegeProvider.exec("which", "resetprop")
+        if (whichRes.isSuccess) {
+            val resolved = whichRes.stdout.firstOrNull()?.trim().orEmpty()
+            if (resolved.isNotEmpty()) return resolved
+        }
+        for (candidate in RESETPROP_CANDIDATES) {
+            val testRes = privilegeProvider.exec("test", "-x", candidate)
+            if (testRes.isSuccess) return candidate
+        }
+        return null
     }
 
     private suspend fun readSettingBool(
@@ -127,5 +150,14 @@ class SystemTweaksExecutor(
     companion object {
         const val KEY_SHOW_ROTATION_SUGGESTIONS = "show_rotation_suggestions"
         const val KEY_SHOW_TOUCHES = "show_touches"
+
+        private val RESETPROP_CANDIDATES =
+            listOf(
+                "/data/adb/ksu/bin/resetprop",
+                "/data/adb/ap/bin/resetprop",
+                "/data/adb/magisk/resetprop",
+                "/sbin/resetprop",
+                "/system/bin/resetprop",
+            )
     }
 }

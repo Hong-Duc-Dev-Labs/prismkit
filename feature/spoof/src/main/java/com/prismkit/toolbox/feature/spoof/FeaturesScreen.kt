@@ -10,6 +10,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.ChatBubbleOutline
 import androidx.compose.material.icons.rounded.Extension
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.LiveTv
 import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.MusicNote
@@ -170,6 +171,7 @@ fun FeaturesScreen(
     var selectedInfoId by rememberSaveable { mutableStateOf<String?>(null) }
     var showResetDialog by rememberSaveable { mutableStateOf(false) }
     var showSetpropDialog by rememberSaveable { mutableStateOf(false) }
+    var showLsposedGuideDialog by rememberSaveable { mutableStateOf(false) }
 
     val allDescriptors =
         remember {
@@ -237,6 +239,15 @@ fun FeaturesScreen(
                     showChevron = false,
                     onClick = { viewModel.refresh(showFeedback = true) },
                 )
+                if (!health.hookActive || health.storageMode == SpoofStorageMode.PRIVATE_FALLBACK) {
+                    SettingsItem(
+                        title = stringResource(R.string.spoof_lsposed_guide_title),
+                        description = stringResource(R.string.spoof_lsposed_guide_desc),
+                        valueText = stringResource(R.string.spoof_lsposed_guide_badge),
+                        icon = Icons.Rounded.Info,
+                        onClick = { showLsposedGuideDialog = true },
+                    )
+                }
                 SettingsItem(
                     title = stringResource(R.string.spoof_per_app_entry_title),
                     description = stringResource(R.string.spoof_per_app_entry_desc),
@@ -379,6 +390,12 @@ fun FeaturesScreen(
                 viewModel.applySystemProp(key, value)
             },
             onDismiss = { showSetpropDialog = false },
+        )
+    }
+
+    if (showLsposedGuideDialog) {
+        LSPosedSetupDialog(
+            onDismiss = { showLsposedGuideDialog = false },
         )
     }
 }

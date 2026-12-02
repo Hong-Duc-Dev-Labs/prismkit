@@ -50,6 +50,7 @@ class SpoofBackendContractTest {
 
     private class FakePrivilegeProvider(
         var privilegeMode: PrivilegeMode = PrivilegeMode.ROOT,
+        var resetpropPath: String? = null,
     ) : PrivilegeProvider {
         val executed = mutableListOf<List<String>>()
         val settingsState = linkedMapOf<String, String>()
@@ -67,6 +68,17 @@ class SpoofBackendContractTest {
         override suspend fun exec(vararg argv: String): ShellResult {
             val args = argv.toList()
             executed += args
+            if (args == listOf("which", "resetprop")) {
+                val path = resetpropPath
+                return if (path != null) {
+                    ShellResult(exitCode = 0, stdout = listOf(path))
+                } else {
+                    ShellResult(exitCode = 1)
+                }
+            }
+            if (args.size == 3 && args[0] == "test" && args[1] == "-x") {
+                return if (args[2] == resetpropPath) ShellResult(exitCode = 0) else ShellResult(exitCode = 1)
+            }
             if (args.size == 5 && args[0] == "settings" && args[1] == "put") {
                 settingsState["${args[2]}/${args[3]}"] = args[4]
                 return ShellResult(exitCode = 0)
@@ -213,10 +225,19 @@ class SpoofBackendContractTest {
             val shizukuSetprop = executor.execute(SystemTweakCommand.SetSystemProp("debug.sf.latch_unsignaled", "1"))
             assertTrue(shizukuSetprop.isFailure)
 
-            // Root allows valid setprop and rejects shell metacharacters or trailing dots.
+            // Root allows valid setprop fallback when resetprop is unavailable, and rejects ro.* without resetprop.
             priv.privilegeMode = PrivilegeMode.ROOT
             assertTrue(executor.execute(SystemTweakCommand.SetSystemProp("debug.sf.latch_unsignaled", "1")).isSuccess)
             assertEquals(listOf("setprop", "debug.sf.latch_unsignaled", "1"), priv.executed.last())
+            assertTrue(executor.execute(SystemTweakCommand.SetSystemProp("ro.boot.verifiedbootstate", "green")).isFailure)
+
+            // When resetprop is available (Magisk/KSU/APatch), prefer it for both regular and ro.* props.
+            priv.resetpropPath = "/data/adb/ksu/bin/resetprop"
+            assertTrue(executor.execute(SystemTweakCommand.SetSystemProp("ro.boot.verifiedbootstate", "green")).isSuccess)
+            assertEquals(
+                listOf("/data/adb/ksu/bin/resetprop", "ro.boot.verifiedbootstate", "green"),
+                priv.executed.last(),
+            )
 
             assertTrue(executor.execute(SystemTweakCommand.SetSystemProp("ro.foo;id", "1")).isFailure)
             assertTrue(executor.execute(SystemTweakCommand.SetSystemProp("-x", "1")).isFailure)

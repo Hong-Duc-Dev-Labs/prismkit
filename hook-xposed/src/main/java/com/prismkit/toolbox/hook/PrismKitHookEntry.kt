@@ -1,5 +1,6 @@
 package com.prismkit.toolbox.hook
 
+import android.os.Build
 import com.highcapable.yukihookapi.YukiHook
 import com.highcapable.yukihookapi.annotation.xposed.YukiHookXposed82Entry
 import com.highcapable.yukihookapi.hook.factory.configure
@@ -10,7 +11,9 @@ import com.prismkit.toolbox.hook.hookers.BuildSpoofHooker
 import com.prismkit.toolbox.hook.hookers.PackageFeatureHooker
 import com.prismkit.toolbox.hook.hookers.SecureFlagHooker
 import com.prismkit.toolbox.hook.hookers.SelfModuleStatusHooker
+import com.prismkit.toolbox.hook.hookers.SystemSecureFlagHooker
 import com.prismkit.toolbox.model.SpoofPrefsContract
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
@@ -20,7 +23,8 @@ import java.util.concurrent.atomic.AtomicBoolean
  */
 @YukiHookXposed82Entry(modulePackageName = SpoofPrefsContract.MODULE_PACKAGE_NAME)
 object PrismKitHookEntry : YukiHookXposedModule {
-    private val bootHooksApplied = AtomicBoolean(false)
+    private val systemHooksApplied = AtomicBoolean(false)
+    private val hookedPackages = ConcurrentHashMap.newKeySet<String>()
 
     override fun onInit() =
         configure {
@@ -36,10 +40,23 @@ object PrismKitHookEntry : YukiHookXposedModule {
 
     override fun onHook() =
         encase {
+            loadSystem {
+                val prefs = preferences(SpoofPrefsContract.PREFS_NAME)
+                val flags =
+                    SpoofRuleResolver.decodeFeatureFlags(
+                        prefs.getString(SpoofPrefsContract.KEY_FEATURE_FLAGS_JSON, ""),
+                    )
+                if (!flags.disableSecureFlag) return@loadSystem
+                if (!systemHooksApplied.compareAndSet(false, true)) return@loadSystem
+                loadHooker(SystemSecureFlagHooker)
+            }
+
             loadApp(SpoofPrefsContract.MODULE_PACKAGE_NAME, SelfModuleStatusHooker)
 
             loadApp {
-                if (packageName == SpoofPrefsContract.MODULE_PACKAGE_NAME) return@loadApp
+                if (packageName == SpoofPrefsContract.MODULE_PACKAGE_NAME || packageName == "android") {
+                    return@loadApp
+                }
                 val prefs = preferences(SpoofPrefsContract.PREFS_NAME)
                 val flags =
                     SpoofRuleResolver.decodeFeatureFlags(
@@ -52,7 +69,7 @@ object PrismKitHookEntry : YukiHookXposedModule {
 
                 val plan = SpoofRuleResolver.resolve(packageName, flags, perAppConfig)
                 if (plan.isEmpty) return@loadApp
-                if (!bootHooksApplied.compareAndSet(false, true)) return@loadApp
+                if (!hookedPackages.add(packageName)) return@loadApp
 
                 if (plan.hasBuildOrPropSpoof) {
                     loadHooker(BuildSpoofHooker(plan))
@@ -63,7 +80,10 @@ object PrismKitHookEntry : YukiHookXposedModule {
                 if (plan.disableSecureFlag) {
                     loadHooker(SecureFlagHooker(plan))
                 }
-                YLog.debug("Loaded PrismKit spoof plan for $packageName")
+                YLog.debug(
+                    "Loaded PrismKit spoof plan for $packageName " +
+                        "(Build.MODEL=${Build.MODEL}, features=+${plan.forceEnableFeatures.size}/-${plan.forceDisableFeatures.size})",
+                )
             }
         }
 }

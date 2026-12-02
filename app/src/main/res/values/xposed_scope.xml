@@ -2,6 +2,7 @@
 <resources>
     <string-array name="xposed_scope">
         <item>com.prismkit.toolbox</item>
+        <item>android</item>
         <item>com.google.android.apps.photos</item>
         <item>com.google.android.googlequicksearchbox</item>
         <item>com.google.android.as</item>

@@ -173,6 +173,7 @@ object BuiltInDevicePresets {
                         "MODEL" to "Pixel XL",
                         "DEVICE" to "marlin",
                         "PRODUCT" to "marlin",
+                        "BOARD" to "marlin",
                         "HARDWARE" to "marlin",
                         "FINGERPRINT" to "google/marlin/marlin:10/QP1A.191005.007.A3/5972272:user/release-keys",
                     ),

@@ -15,6 +15,16 @@
     <string name="spoof_hook_badge_active">Active</string>
     <string name="spoof_hook_badge_inactive">Inactive</string>
 
+    <string name="spoof_lsposed_guide_title">LSPosed Activation Guide</string>
+    <string name="spoof_lsposed_guide_desc">Toggles are saved as private drafts until PrismKit is enabled in LSPosed</string>
+    <string name="spoof_lsposed_guide_badge">Setup</string>
+    <string name="spoof_lsposed_guide_dialog_title">Enable PrismKit in LSPosed</string>
+    <string name="spoof_lsposed_guide_intro">PrismKit is already an embedded LSPosed module (no Magisk/KSU framework patch zip needed), but hooks only run after activation:</string>
+    <string name="spoof_lsposed_guide_step_1">1. Open LSPosed Manager → Modules → enable PrismKit.</string>
+    <string name="spoof_lsposed_guide_step_2">2. In Scope, tick com.prismkit.toolbox (status bridge), System Framework (android, for global Disable Secure Flag), and each target app (Google Photos, Netflix, games, etc.).</string>
+    <string name="spoof_lsposed_guide_step_3">3. Reopen PrismKit and tap Refresh so saved drafts promote to World-readable storage.</string>
+    <string name="spoof_lsposed_guide_step_4">4. Force Stop target apps (and reboot once after ticking System Framework) for hooks to take effect.</string>
+
     <string name="spoof_storage_world_readable">World-readable</string>
     <string name="spoof_storage_private_fallback">Private draft</string>
     <string name="spoof_storage_settings_secure">Settings.Secure</string>
@@ -66,8 +76,8 @@
 
     <string name="feature_secure_flag_title">Disable Secure Flag</string>
     <string name="feature_secure_flag_desc">Strip FLAG_SECURE from scoped apps to allow screenshots &amp; recording</string>
-    <string name="feature_secure_flag_info">Hooks Window.setFlags, Window.addFlags, and SurfaceView.setSecure to clear FLAG_SECURE for every app in your LSPosed scope (PrismKit itself is always excluded).</string>
-    <string name="feature_secure_flag_scope">LSPosed scope: target apps requiring screenshots</string>
+    <string name="feature_secure_flag_info">Hooks system_server (WindowState.isSecureLocked, DevicePolicyCacheImpl) when System Framework is scoped, plus Window.setFlags, Window.addFlags, and SurfaceView.setSecure in scoped apps (PrismKit itself is always excluded).</string>
+    <string name="feature_secure_flag_scope">LSPosed scope: System Framework (android) for global coverage, or specific target apps</string>
 
     <string name="tweak_rotation_title">Rotation Suggestion Button</string>
     <string name="tweak_rotation_desc">Toggle Android show_rotation_suggestions in Settings.Secure</string>

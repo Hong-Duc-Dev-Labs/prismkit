@@ -592,6 +592,51 @@ private fun DialogErrorText(message: String?) {
 }
 
 @Composable
+internal fun LSPosedSetupDialog(
+    onDismiss: () -> Unit,
+) {
+    PrismDialog(
+        title = stringResource(R.string.spoof_lsposed_guide_dialog_title),
+        icon = Icons.Rounded.Info,
+        confirmLabel = stringResource(CoreUiR.string.action_close),
+        dismissLabel = null,
+        onConfirm = onDismiss,
+        onDismissRequest = onDismiss,
+    ) {
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 380.dp)
+                    .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.spoof_lsposed_guide_intro),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                text = stringResource(R.string.spoof_lsposed_guide_step_1),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Text(
+                text = stringResource(R.string.spoof_lsposed_guide_step_2),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Text(
+                text = stringResource(R.string.spoof_lsposed_guide_step_3),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Text(
+                text = stringResource(R.string.spoof_lsposed_guide_step_4),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+    }
+}
+
+@Composable
 internal fun FeatureInfoDialog(
     title: String,
     body: String,

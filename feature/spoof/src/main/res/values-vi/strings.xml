@@ -15,6 +15,16 @@
     <string name="spoof_hook_badge_active">Hoạt động</string>
     <string name="spoof_hook_badge_inactive">Chưa bật</string>
 
+    <string name="spoof_lsposed_guide_title">Hướng dẫn kích hoạt LSPosed</string>
+    <string name="spoof_lsposed_guide_desc">Các công tắc đang lưu dạng bản nháp riêng cho đến khi bật PrismKit trong LSPosed</string>
+    <string name="spoof_lsposed_guide_badge">Thiết lập</string>
+    <string name="spoof_lsposed_guide_dialog_title">Kích hoạt PrismKit trong LSPosed</string>
+    <string name="spoof_lsposed_guide_intro">Bản thân PrismKit đã là một mô-đun LSPosed (không cần flash module patch framework.jar), nhưng hook chỉ chạy sau khi bật:</string>
+    <string name="spoof_lsposed_guide_step_1">1. Mở LSPosed Manager → Mô-đun (Modules) → bật PrismKit.</string>
+    <string name="spoof_lsposed_guide_step_2">2. Trong Phạm vi (Scope), tích com.prismkit.toolbox (kiểm tra trạng thái), Khung hệ thống (android, để tắt Secure Flag toàn máy) và các app đích (Google Photos, Netflix, game…).</string>
+    <string name="spoof_lsposed_guide_step_3">3. Mở lại PrismKit và bấm Làm mới để đồng bộ bản nháp sang lưu trữ World-readable.</string>
+    <string name="spoof_lsposed_guide_step_4">4. Buộc dừng (Force Stop) các app đích (và khởi động lại máy 1 lần sau khi tích Khung hệ thống) để hook có hiệu lực.</string>
+
     <string name="spoof_storage_world_readable">World-readable</string>
     <string name="spoof_storage_private_fallback">Bản nháp riêng</string>
     <string name="spoof_storage_settings_secure">Settings.Secure</string>
@@ -66,8 +76,8 @@
 
     <string name="feature_secure_flag_title">Tắt cờ bảo mật (Secure Flag)</string>
     <string name="feature_secure_flag_desc">Loại bỏ FLAG_SECURE trên các app trong phạm vi để chụp/quay màn hình</string>
-    <string name="feature_secure_flag_info">Hook Window.setFlags, Window.addFlags và SurfaceView.setSecure để xóa FLAG_SECURE cho mọi app thuộc phạm vi LSPosed (luôn loại trừ chính PrismKit).</string>
-    <string name="feature_secure_flag_scope">Phạm vi LSPosed: các app cần cho phép chụp màn hình</string>
+    <string name="feature_secure_flag_info">Hook system_server (WindowState.isSecureLocked, DevicePolicyCacheImpl) khi tích Khung hệ thống (android), kèm Window.setFlags, Window.addFlags và SurfaceView.setSecure trong app mục tiêu (luôn loại trừ PrismKit).</string>
+    <string name="feature_secure_flag_scope">Phạm vi LSPosed: Khung hệ thống (android) để bật toàn máy, hoặc chọn từng app cụ thể</string>
 
     <string name="tweak_rotation_title">Nút gợi ý xoay màn hình</string>
     <string name="tweak_rotation_desc">Bật/tắt show_rotation_suggestions trong Settings.Secure</string>
